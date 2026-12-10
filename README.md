@@ -1,47 +1,47 @@
-Here is a README structure you can use. I’d recommend keeping the first version realistic and leaving advanced features for later versions.
-
 # Interview Trainer
 
 An AI-powered interview training platform that simulates realistic job interviews, evaluates users' answers, and provides personalized feedback to help them improve their interview performance.
+
+---
 
 ## Overview
 
 **Interview Trainer** allows users to practice job interviews with an AI interviewer.
 
-The user selects a target position and interview type. The AI then conducts the interview by asking questions one at a time. After each answer, the system analyzes the response and provides feedback on its quality, relevance, clarity, and completeness.
+The user selects a target position and interview type. The AI conducts the interview by asking questions one at a time. After each answer, the system analyzes the response and provides feedback on its quality, relevance, clarity, and completeness.
 
-The application also stores interview results so users can track their progress over time.
+The application stores interview results so users can track their progress over time.
 
 ### Main workflow
 
 ```text
 User
- │
- ▼
+  │
+  ▼
 Select Job / Interview Type
- │
- ▼
+  │
+  ▼
 AI generates interview question
- │
- ▼
+  │
+  ▼
 User answers
- │
- ▼
+  │
+  ▼
 AI evaluates answer
- │
- ├── Score
- ├── Strengths
- ├── Weaknesses
- ├── Suggestions
- └── Improved answer
- │
- ▼
+  │
+  ├── Score
+  ├── Strengths
+  ├── Weaknesses
+  ├── Suggestions
+  └── Improved answer
+  │
+  ▼
 Next question
- │
- ▼
+  │
+  ▼
 Interview summary
- │
- ▼
+  │
+  ▼
 Progress tracking
 ```
 
@@ -49,7 +49,7 @@ Progress tracking
 
 # Features
 
-## Interview Simulation
+## 1. Interview Simulation
 
 Users can start an interview by selecting:
 
@@ -57,31 +57,32 @@ Users can start an interview by selecting:
 * Experience level
 * Interview type
 * Number of questions
+* Difficulty
 
-The AI acts as the interviewer and asks questions dynamically rather than following a completely fixed list.
+### Interview types
 
-### Supported interview types
+* HR
+* Behavioral
+* Technical
+* Situational
+* General
 
-* HR interview
-* Behavioral interview
-* Technical interview
-* Situational interview
-* General interview
+The AI dynamically generates questions based on the selected options.
 
 ---
 
-## Answer Evaluation
+## 2. Answer Evaluation
 
-After every answer, the AI evaluates the response according to several criteria:
+After each answer, the AI evaluates:
 
-* **Relevance** — Does the answer address the question?
-* **Clarity** — Is the answer easy to understand?
-* **Completeness** — Does it contain enough information?
-* **Structure** — Is the answer logically organized?
-* **Communication** — Is the answer professional?
-* **Technical accuracy** — For technical questions.
+* Relevance
+* Clarity
+* Completeness
+* Structure
+* Communication
+* Technical accuracy when applicable
 
-The system generates:
+Example:
 
 ```text
 Score: 8/10
@@ -95,8 +96,9 @@ Weaknesses:
 - Could provide more details
 - The conclusion is weak
 
-Suggestion:
-Explain the specific technologies you used and the result you achieved.
+Suggestions:
+- Give a concrete example
+- Explain the result of your actions
 
 Improved answer:
 ...
@@ -104,15 +106,15 @@ Improved answer:
 
 ---
 
-# Interview Results
+## 3. Interview Results
 
-At the end of an interview, the user receives an overall report containing:
+At the end of an interview, the user receives:
 
 * Overall score
 * Question-by-question scores
 * Strongest areas
 * Weakest areas
-* Recommended improvements
+* Recommendations
 * Suggested topics to practice
 
 Example:
@@ -124,27 +126,21 @@ Communication: 8.5/10
 Technical Knowledge: 7.2/10
 Problem Solving: 7.8/10
 Answer Structure: 7.6/10
-
-Main weakness:
-Your answers often lack concrete examples.
-
-Recommendation:
-Use the STAR method for behavioral questions.
 ```
 
 ---
 
-# Progress Tracking
+## 4. Progress Tracking
 
 Users can view their previous interviews and track their improvement.
 
-Possible statistics:
+Statistics include:
 
 * Average score
 * Best score
 * Number of interviews
 * Average score by category
-* Improvement over time
+* Score progression
 * Most common weaknesses
 
 ---
@@ -153,17 +149,21 @@ Possible statistics:
 
 ## Frontend
 
-### React + TypeScript
+### React
 
-Used to build the user interface and provide a strongly typed frontend.
+Used to build the user interface.
+
+### TypeScript
+
+Provides type safety throughout the frontend.
 
 ### Tailwind CSS
 
-Used for styling the application and creating a responsive interface.
+Used for styling and responsive design.
 
 ### React Router
 
-Used for navigation between pages.
+Used for client-side navigation.
 
 ---
 
@@ -171,19 +171,26 @@ Used for navigation between pages.
 
 ### Node.js
 
-Runtime environment for the backend.
+JavaScript runtime used to run the backend.
 
-### NestJS
+### Express.js
 
-Backend framework used to organize the application into modules, controllers, services, and other components.
+Minimal and flexible web framework used to build the REST API.
+
+Express will handle:
+
+* Routing
+* Middleware
+* Authentication
+* Request validation
+* Error handling
+* Communication with services
+* Communication with the database
+* AI API requests
 
 ### TypeScript
 
-Used throughout the backend for type safety and maintainability.
-
-### Prisma
-
-ORM used to communicate with the database.
+Used to make the backend strongly typed and easier to maintain.
 
 ---
 
@@ -191,9 +198,7 @@ ORM used to communicate with the database.
 
 ### PostgreSQL
 
-Main relational database.
-
-Used to store:
+Relational database used to store:
 
 * Users
 * Interviews
@@ -201,7 +206,11 @@ Used to store:
 * Answers
 * Evaluations
 * Scores
-* Progress statistics
+* Progress data
+
+### Prisma
+
+ORM used to interact with PostgreSQL.
 
 ---
 
@@ -209,58 +218,114 @@ Used to store:
 
 ### LLM API
 
-The AI model is responsible for:
+The AI is responsible for:
 
 * Generating interview questions
 * Evaluating answers
 * Generating feedback
-* Producing improved answers
-* Creating interview summaries
+* Creating improved answers
+* Generating interview summaries
+* Creating personalized questions
 
-The AI provider should be isolated behind a backend service so that the application can potentially support different models later.
+The AI integration will be isolated in a dedicated service so the application can support different AI providers in the future.
 
 ---
 
 ## Authentication
 
-Authentication can be implemented using:
+Authentication will use:
 
 * JWT
-* Password hashing with Argon2 or bcrypt
-* HTTP-only cookies
+* Argon2 or bcrypt for password hashing
+* HTTP-only cookies where appropriate
 
-Users will only be able to access their own interview history and statistics.
+Authenticated users can only access their own interviews and statistics.
 
 ---
 
 # Architecture
 
 ```text
-                    ┌───────────────┐
-                    │    React      │
-                    │   Frontend    │
-                    └───────┬───────┘
-                            │
-                         HTTP/API
-                            │
-                    ┌───────▼───────┐
-                    │    NestJS     │
-                    │    Backend    │
-                    └───────┬───────┘
-                            │
-              ┌─────────────┼─────────────┐
-              │             │             │
-       ┌──────▼─────┐ ┌─────▼─────┐ ┌────▼─────┐
-       │ PostgreSQL │ │  Prisma   │ │  AI API  │
-       │  Database  │ │    ORM    │ │          │
-       └────────────┘ └───────────┘ └──────────┘
+                         ┌──────────────────┐
+                         │      React       │
+                         │    Frontend      │
+                         └────────┬─────────┘
+                                  │
+                               REST API
+                                  │
+                         ┌────────▼─────────┐
+                         │     Express      │
+                         │      API        │
+                         └────────┬─────────┘
+                                  │
+                 ┌────────────────┼────────────────┐
+                 │                │                │
+          ┌──────▼──────┐  ┌──────▼──────┐  ┌──────▼──────┐
+          │   Prisma    │  │ AI Service  │  │    Auth     │
+          │     ORM     │  │             │  │   Service   │
+          └──────┬──────┘  └─────────────┘  └─────────────┘
+                 │
+          ┌──────▼──────┐
+          │ PostgreSQL  │
+          └─────────────┘
 ```
 
 ---
 
-# Main Entities
+# Backend Structure
 
-A simplified database structure:
+A possible Express project structure:
+
+```text
+server/
+├── src/
+│   ├── config/
+│   │   └── env.ts
+│   │
+│   ├── controllers/
+│   │   ├── auth.controller.ts
+│   │   ├── interview.controller.ts
+│   │   └── evaluation.controller.ts
+│   │
+│   ├── routes/
+│   │   ├── auth.routes.ts
+│   │   ├── interview.routes.ts
+│   │   └── evaluation.routes.ts
+│   │
+│   ├── services/
+│   │   ├── auth.service.ts
+│   │   ├── interview.service.ts
+│   │   ├── ai.service.ts
+│   │   └── evaluation.service.ts
+│   │
+│   ├── middleware/
+│   │   ├── auth.middleware.ts
+│   │   ├── error.middleware.ts
+│   │   └── validation.middleware.ts
+│   │
+│   ├── schemas/
+│   │   ├── auth.schema.ts
+│   │   └── interview.schema.ts
+│   │
+│   ├── lib/
+│   │   └── prisma.ts
+│   │
+│   ├── app.ts
+│   └── server.ts
+│
+├── prisma/
+│   └── schema.prisma
+│
+├── .env
+├── package.json
+└── tsconfig.json
+```
+
+---
+
+# Database Structure
+
+The main entities are:
 
 ```text
 User
@@ -280,8 +345,6 @@ User
 
 ### User
 
-Stores account information.
-
 ```text
 id
 name
@@ -293,14 +356,13 @@ updatedAt
 
 ### Interview
 
-Represents one complete interview session.
-
 ```text
 id
 userId
 jobTitle
 experienceLevel
 interviewType
+difficulty
 status
 overallScore
 createdAt
@@ -308,8 +370,6 @@ completedAt
 ```
 
 ### Question
-
-Stores questions asked during an interview.
 
 ```text
 id
@@ -322,8 +382,6 @@ order
 
 ### Answer
 
-Stores the user's answer.
-
 ```text
 id
 questionId
@@ -332,8 +390,6 @@ createdAt
 ```
 
 ### Evaluation
-
-Stores AI-generated evaluation.
 
 ```text
 id
@@ -351,22 +407,85 @@ improvedAnswer
 
 ---
 
+# API
+
+The Express backend will expose REST endpoints.
+
+### Authentication
+
+```text
+POST /api/auth/register
+POST /api/auth/login
+POST /api/auth/logout
+GET  /api/auth/me
+```
+
+### Interviews
+
+```text
+POST   /api/interviews
+GET    /api/interviews
+GET    /api/interviews/:id
+POST   /api/interviews/:id/answer
+POST   /api/interviews/:id/next-question
+POST   /api/interviews/:id/complete
+```
+
+### Evaluations
+
+```text
+GET /api/evaluations/:answerId
+```
+
+### Progress
+
+```text
+GET /api/progress
+```
+
+---
+
+# Validation
+
+**Zod** will be used to validate API input.
+
+For example:
+
+```text
+POST /api/interviews
+```
+
+can validate:
+
+```text
+jobTitle
+experienceLevel
+interviewType
+difficulty
+questionCount
+```
+
+This prevents invalid data from reaching the business logic.
+
+---
+
 # Project Versions
 
 ## V0.1 — Basic Interview Chat
 
-**Goal:** Create the simplest functional version.
+**Goal:** Build the simplest functional version.
 
 Features:
 
-* Start an interview
 * Select job title
+* Select interview type
+* Start interview
 * AI generates questions
 * User answers
-* AI asks the next question
-* Basic final score
+* AI generates the next question
+* Basic final result
 
-No authentication or persistent history yet.
+No authentication or persistent history.
 
 ---
 
@@ -383,7 +502,7 @@ New features:
 * Improved answers
 * Evaluation categories
 
-The user can now understand **why** an answer was good or bad.
+The user can now understand why an answer was good or weak.
 
 ---
 
@@ -391,24 +510,25 @@ The user can now understand **why** an answer was good or bad.
 
 Adds persistent user accounts.
 
-New features:
+Features:
 
 * Registration
 * Login
+* Password hashing
 * JWT authentication
 * PostgreSQL
 * Prisma
 * Interview history
 
-Users can now return later and see previous interviews.
+Users can now access their previous interviews.
 
 ---
 
-## V0.4 — Interview Types
+## V0.4 — Interview Types & Difficulty
 
-Introduces different interview modes.
+Adds more control over the interview.
 
-New types:
+New options:
 
 * HR
 * Behavioral
@@ -416,7 +536,13 @@ New types:
 * Situational
 * General
 
-The AI prompt and evaluation criteria change depending on the selected interview type.
+Difficulty:
+
+* Easy
+* Medium
+* Hard
+
+The AI changes its questions and evaluation criteria according to the selected type and difficulty.
 
 ---
 
@@ -439,20 +565,28 @@ Features:
 
 Users can upload their CV.
 
-The AI extracts relevant information and generates personalized questions based on:
+The AI analyzes:
 
 * Education
-* Work experience
+* Experience
 * Projects
 * Skills
 * Technologies
 * Previous positions
 
+It then generates personalized interview questions.
+
 Example:
 
-> "You mentioned that you built a NestJS application using PostgreSQL. Why did you choose PostgreSQL instead of MongoDB?"
+```text
+Your CV mentions that you built a NestJS application
+using PostgreSQL.
 
-This makes interviews much more realistic.
+Question:
+
+Why did you choose PostgreSQL instead of MongoDB
+for this project?
+```
 
 ---
 
@@ -464,13 +598,13 @@ The AI evaluates:
 
 * STAR structure
 * Technical accuracy
-* Confidence indicators in text
 * Conciseness
 * Repetition
 * Specific examples
-* Use of measurable results
+* Measurable results
+* Answer organization
 
-The system also identifies recurring weaknesses across multiple interviews.
+The system also identifies recurring weaknesses across interviews.
 
 ---
 
@@ -480,25 +614,25 @@ Introduces voice interaction.
 
 ```text
 AI speaks
-   ↓
+    ↓
 User listens
-   ↓
-User answers with microphone
-   ↓
+    ↓
+User answers using microphone
+    ↓
 Speech-to-text
-   ↓
+    ↓
 AI evaluation
-   ↓
+    ↓
 AI responds
 ```
 
-This transforms the application from a text chatbot into a realistic interview simulator.
+This transforms the application into a more realistic interview simulator.
 
 ---
 
 ## V0.9 — Personalized Training
 
-The application creates personalized recommendations based on previous interviews.
+The application analyzes previous interviews and creates a personalized training plan.
 
 Example:
 
@@ -507,7 +641,7 @@ Your weakest areas:
 
 1. Behavioral questions
 2. Answer structure
-3. Providing concrete examples
+3. Concrete examples
 
 Recommended training:
 
@@ -520,10 +654,11 @@ Recommended training:
 
 ## V1.0 — Complete Interview Trainer
 
-The first complete version combines:
+The complete version combines:
 
 * User authentication
 * Multiple interview types
+* Difficulty levels
 * AI interviewer
 * Dynamic questions
 * Answer evaluation
@@ -532,7 +667,7 @@ The first complete version combines:
 * Progress dashboard
 * CV analysis
 * Personalized questions
-* Personalized training recommendations
+* Personalized training
 * Voice interviews
 
 ---
@@ -542,27 +677,28 @@ The first complete version combines:
 The backend should:
 
 * Hash passwords
-* Never expose API keys to the frontend
-* Validate incoming requests
-* Protect authenticated endpoints
+* Never expose AI API keys to the frontend
+* Validate all incoming requests
+* Protect authenticated routes
 * Restrict users to their own data
-* Sanitize uploaded files
+* Validate uploaded files
 * Limit AI API requests
-* Validate AI responses before storing them
+* Handle AI/API errors safely
+* Use environment variables for secrets
 
 ---
 
 # Future Improvements
 
-Potential future features:
+Possible future features:
 
-* Multiple AI interviewer personalities
 * Company-specific interviews
 * Job-description analysis
-* LinkedIn/CV comparison
+* CV vs. job-description matching
 * Coding interview mode
 * Live coding challenges
-* Interview difficulty adjustment
+* Multiple AI interviewer personalities
+* Adaptive interview difficulty
 * Real-time speech analysis
 * Multi-language interviews
 * Email reports
@@ -572,18 +708,22 @@ Potential future features:
 
 # Project Goal
 
-The main goal of **Interview Trainer** is to provide users with a realistic environment where they can repeatedly practice interviews, receive objective AI-assisted feedback, identify weaknesses, and measure their improvement over time.
+The goal of **Interview Trainer** is to provide a realistic environment where users can repeatedly practice interviews, receive AI-assisted feedback, identify weaknesses, and measure their improvement over time.
 
-The project also serves as a practical demonstration of:
+The project also provides practical experience with:
 
-* Full-stack development
+* React
+* TypeScript
+* Node.js
+* Express.js
 * REST APIs
+* PostgreSQL
+* Prisma
 * Authentication
-* Relational databases
-* Prisma ORM
+* Zod validation
 * AI/LLM integration
 * Prompt engineering
-* Data analysis
 * File processing
 * Speech-to-text
-* Scalable backend architecture
+* Data analysis
+* Full-stack application architecture
