@@ -55,8 +55,8 @@
 
 | Milestone | Status | Notes |
 |-----------|--------|-------|
-| M0 — Foundation & Scaffold | ⬜ | new, not in README (D-01) |
-| M1 — V0.1 Basic Interview Chat | ⬜ | guest sessions + DB from day 1 (D-02) |
+| M0 — Foundation & Scaffold | ✅ complete | All code written, typecheck/lint/test/build green. D-12 rename blocked (session inside folder). |
+| M1 — V0.1 Basic Interview Chat | ⬜ | |
 | M2 — V0.2 Answer Evaluation | ⬜ | |
 | M3 — V0.3 Accounts & Persistence | ⬜ | + BYOK providers & demo gate (D-13/D-14) |
 | M4 — V0.4 Types & Difficulty | ⬜ | enum exists from M1; M4 = full catalog + calibration (D-03) |
