@@ -1,0 +1,174 @@
+import { Request, Response, NextFunction } from "express"
+import { prisma } from "../lib/prisma.ts"
+import { AppError } from "../middleware/error.middleware.ts"
+import { submitAnswerSchema } from "../schemas/answer.schema.ts"
+import { resolveProvider } from "../ai/resolve.ts"
+
+type InterviewWithQuestions = {
+  id: string
+  jobTitle: string
+  experienceLevel: string
+  interviewType: string
+  difficulty: string
+  questionCount: number
+  status: string
+  providerConfigId: string | null
+  questions: Array<{
+    id: string
+    content: string
+    category: string
+    difficulty: string
+    answer: { id: string } | null
+  }>
+}
+
+export const answerController = {
+  async submit(req: Request, res: Response, _next: NextFunction) {
+    const { id: interviewId } = req.params
+    const interviewIdStr = String(interviewId)
+    const parsed = submitAnswerSchema.safeParse(req.body)
+    if (!parsed.success) {
+      throw new AppError("VALIDATION_ERROR", "Invalid input", 400, parsed.error.flatten().fieldErrors)
+    }
+
+    const { questionId, content } = parsed.data
+    const guestToken = req.cookies.guest as string | undefined
+
+    const interview = (await prisma.interview.findFirst({
+      where: { id: interviewIdStr, ...(guestToken ? { guestToken } : {}) },
+      include: { questions: { where: { id: questionId }, include: { answer: true } } },
+    })) as InterviewWithQuestions | null
+
+    if (!interview) {
+      throw new AppError("NOT_FOUND", "Interview not found", 404)
+    }
+
+    if (interview.status !== "IN_PROGRESS") {
+      throw new AppError("CONFLICT", "Interview is not in progress", 409)
+    }
+
+    const question = interview.questions[0]
+    if (!question) {
+      throw new AppError("NOT_FOUND", "Question not found", 404)
+    }
+
+    if (question.answer) {
+      throw new AppError("CONFLICT", "Answer already submitted for this question", 409)
+    }
+
+    // Persist the answer
+    const answer = await prisma.answer.create({
+      data: {
+        questionId,
+        content,
+      },
+    })
+
+    // Resolve AI provider
+    const resolution = resolveProvider(interview.providerConfigId ?? undefined, undefined)
+    if ("error" in resolution) {
+      throw new AppError(resolution.error.code, resolution.error.message, 400, resolution.error.details)
+    }
+
+    const { provider } = resolution
+
+    // Evaluate the answer
+    const evaluation = await provider.evaluateAnswer({
+      jobTitle: interview.jobTitle,
+      interviewType: interview.interviewType as any,
+      difficulty: interview.difficulty as any,
+      question: question.content,
+      answer: content,
+    })
+
+    // Persist evaluation
+    await prisma.evaluation.create({
+      data: {
+        answerId: answer.id,
+        overallScore: evaluation.overallScore,
+        relevance: evaluation.relevance,
+        clarity: evaluation.clarity,
+        completeness: evaluation.completeness,
+        structure: evaluation.structure,
+        communication: evaluation.communication,
+        technicalAccuracy: evaluation.technicalAccuracy ?? null,
+        strengths: evaluation.strengths,
+        weaknesses: evaluation.weaknesses,
+        suggestions: evaluation.suggestions,
+        improvedAnswer: evaluation.improvedAnswer,
+        promptVersion: "evaluate@1",
+        model: provider.constructor.name,
+      },
+    })
+
+    // Determine next question
+    const answeredCount = interview.questions.filter(q => q.answer).length + 1
+    const isComplete = answeredCount >= interview.questionCount
+
+    let nextQuestion: { id: string; order: number; content: string; category: string; difficulty: string; isFollowUp: boolean } | null = null
+
+    if (!isComplete) {
+      const nextOrder = answeredCount + 1
+      const nextQ = await provider.generateQuestion({
+        jobTitle: interview.jobTitle,
+        experienceLevel: interview.experienceLevel as any,
+        interviewType: interview.interviewType as any,
+        difficulty: interview.difficulty as any,
+        order: nextOrder,
+        total: interview.questionCount,
+        askedCategories: interview.questions.map(q => q.category),
+        previousQuestions: interview.questions.map(q => q.content),
+      })
+
+      const createdQuestion = await prisma.question.create({
+        data: {
+          interviewId: interviewIdStr,
+          order: nextOrder,
+          content: nextQ.content,
+          category: nextQ.category,
+          difficulty: nextQ.difficulty,
+          isFollowUp: false,
+        },
+      })
+
+      nextQuestion = {
+        id: createdQuestion.id,
+        order: createdQuestion.order,
+        content: createdQuestion.content,
+        category: createdQuestion.category,
+        difficulty: createdQuestion.difficulty,
+        isFollowUp: createdQuestion.isFollowUp,
+      }
+    } else {
+      await prisma.interview.update({
+        where: { id: interviewIdStr },
+        data: { status: "COMPLETED", completedAt: new Date(), overallScore: evaluation.overallScore },
+      })
+    }
+
+    res.status(201).json({
+      answer: {
+        id: answer.id,
+        questionId: answer.questionId,
+        content: answer.content,
+        createdAt: answer.createdAt,
+      },
+      evaluation: {
+        overallScore: evaluation.overallScore,
+        relevance: evaluation.relevance,
+        clarity: evaluation.clarity,
+        completeness: evaluation.completeness,
+        structure: evaluation.structure,
+        communication: evaluation.communication,
+        technicalAccuracy: evaluation.technicalAccuracy,
+        strengths: evaluation.strengths,
+        weaknesses: evaluation.weaknesses,
+        suggestions: evaluation.suggestions,
+        improvedAnswer: evaluation.improvedAnswer,
+      },
+      nextQuestion,
+      interviewStatus: isComplete ? "COMPLETED" : "IN_PROGRESS",
+      progress: { answered: answeredCount, total: interview.questionCount },
+    })
+  },
+}

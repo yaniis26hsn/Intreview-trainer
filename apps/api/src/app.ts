@@ -8,6 +8,7 @@ import { requestIdMiddleware } from "./middleware/requestId.middleware.ts"
 import { errorMiddleware } from "./middleware/error.middleware.ts"
 import { healthRoutes } from "./routes/health.routes.ts"
 import { interviewRoutes } from "./routes/interview.routes.ts"
+import { answerRoutes } from "./routes/answer.routes.ts"
 
 export function createApp() {
   const app = express()
@@ -23,6 +24,7 @@ export function createApp() {
 
   app.use("/api/v1/health", healthRoutes)
   app.use("/api/v1/interviews", interviewRoutes)
+  app.use("/api/v1/interviews", answerRoutes)
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found", requestId: res.get("X-Request-Id") } })
