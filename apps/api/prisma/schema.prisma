@@ -104,7 +104,7 @@ model Interview {
   model           String?
   isDemo          Boolean           @default(false)
   createdAt       DateTime          @default(now())
-  updatedAt       DateTime
+  updatedAt       DateTime          @default(now())
   completedAt     DateTime?
 
   user           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)

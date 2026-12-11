@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser"
 import express from "express"
 import helmet from "helmet"
 import cors from "cors"
@@ -6,6 +7,7 @@ import { env } from "./config/env.ts"
 import { requestIdMiddleware } from "./middleware/requestId.middleware.ts"
 import { errorMiddleware } from "./middleware/error.middleware.ts"
 import { healthRoutes } from "./routes/health.routes.ts"
+import { interviewRoutes } from "./routes/interview.routes.ts"
 
 export function createApp() {
   const app = express()
@@ -15,10 +17,12 @@ export function createApp() {
   app.use(helmet())
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }))
   app.use(express.json({ limit: "1mb" }))
+  app.use(cookieParser())
   app.use(pino({ useLevel: "info" }))
   app.use(requestIdMiddleware)
 
   app.use("/api/v1/health", healthRoutes)
+  app.use("/api/v1/interviews", interviewRoutes)
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found", requestId: res.get("X-Request-Id") } })

@@ -5,7 +5,7 @@ import tsParser from "@typescript-eslint/parser"
 export default [
   eslint.configs.recommended,
   {
-    ignores: ["node_modules/", "dist/", "build/", "coverage/", ".next/", "apps/**/node_modules/", "packages/**/node_modules/"],
+    ignores: ["node_modules/", "dist/", "build/", "coverage/", ".next/", "apps/**/node_modules/", "packages/**/node_modules/", "apps/web/dist/", "apps/web/build/"],
   },
   {
     files: ["**/*.ts", "**/*.tsx"],
