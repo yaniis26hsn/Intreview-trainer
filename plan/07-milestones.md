@@ -9,12 +9,12 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 | # | Milestone | README version | Effort | Depends on | Status |
 |---|-----------|----------------|--------|------------|--------|
 | M0 | Foundation & Scaffold | *(new — D-01)* | ~1 wk | — | ✅ Complete |
-| M1 | Basic Interview Chat | V0.1 | 1–1.5 wk | M0 | 🚧 In progress |
+| M1 | Basic Interview Chat | V0.1 | 1–1.5 wk | M0 | ✅ Complete |
 |   M1-P1 | Interview create/list/get + guest sessions | — | — | M0 | ✅ Complete |
 |   M1-P2 | Answer submission with AI evaluation + next Q | — | — | M1-P1 | ✅ Complete |
 |   M1-P3 | Frontend setup wizard page | — | — | M1-P2 | ✅ Complete |
 |   M1-P4 | Frontend interview screen (question, answer, autosave) | — | — | M1-P3 | ✅ Complete |
-|   M1-P5 | Frontend end screen + resume flow | — | — | M1-P4 | 🚧 In progress |
+|   M1-P5 | Frontend end screen + resume flow | — | — | M1-P4 | ✅ Complete |
 | M2 | Answer Evaluation | V0.2 | 1–1.5 wk | M1 |
 | M3 | Accounts & Persistence + BYOK | V0.3 | 2–2.5 wk | M2 |
 | M4 | Interview Types & Difficulty | V0.4 | 0.5–1 wk | M3 |
