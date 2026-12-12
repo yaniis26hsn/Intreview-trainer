@@ -53,11 +53,11 @@ describe("POST /api/v1/interviews/:id/answers", () => {
   }
 
   const mockEvaluation = {
-    overallScore: 7.5,
-    relevance: 8,
+    overallScore: 7,
+    relevance: 7,
     clarity: 7,
     completeness: 7,
-    structure: 8,
+    structure: 7,
     communication: 7,
     technicalAccuracy: 7,
     strengths: ["Clear introduction"],
@@ -105,7 +105,7 @@ describe("POST /api/v1/interviews/:id/answers", () => {
       .expect(201)
 
     expect(res.body.answer.id).toBe("answer-1")
-    expect(res.body.evaluation.overallScore).toBe(7.5)
+    expect(res.body.evaluation.overallScore).toBe(7)
     expect(res.body.nextQuestion).toBeDefined()
     expect(res.body.nextQuestion.content).toBe(mockQuestion.content)
     expect(res.body.interviewStatus).toBe("IN_PROGRESS")
@@ -144,7 +144,7 @@ describe("POST /api/v1/interviews/:id/answers", () => {
       data: {
         status: "COMPLETED",
         completedAt: expect.any(Date),
-        overallScore: 7.5,
+        overallScore: 7,
       },
     })
   })

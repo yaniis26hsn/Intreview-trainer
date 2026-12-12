@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { submitAnswerSchema } from "../schemas/answer.schema.ts"
 import { resolveProvider } from "../ai/resolve.ts"
+import { processEvaluation } from "../services/evaluation.service.ts"
 
 type InterviewWithQuestions = {
   id: string
@@ -13,6 +14,8 @@ type InterviewWithQuestions = {
   questionCount: number
   status: string
   providerConfigId: string | null
+  providerLabel: string | null
+  model: string | null
   questions: Array<{
     id: string
     content: string
@@ -73,12 +76,20 @@ export const answerController = {
     const { provider } = resolution
 
     // Evaluate the answer
-    const evaluation = await provider.evaluateAnswer({
+    const startTime = Date.now()
+    const rawEvaluation = await provider.evaluateAnswer({
       jobTitle: interview.jobTitle,
       interviewType: interview.interviewType as any,
       difficulty: interview.difficulty as any,
       question: question.content,
       answer: content,
+    })
+    const latencyMs = Date.now() - startTime
+
+    // Post-process: recompute scores, pair weaknesses↔suggestions, clamp lengths
+    const isHROrBehavioral = interview.interviewType === "HR" || interview.interviewType === "BEHAVIORAL"
+    const evaluation = processEvaluation(rawEvaluation, {
+      includeTechnicalAccuracy: !isHROrBehavioral,
     })
 
     // Persist evaluation
@@ -91,13 +102,14 @@ export const answerController = {
         completeness: evaluation.completeness,
         structure: evaluation.structure,
         communication: evaluation.communication,
-        technicalAccuracy: evaluation.technicalAccuracy ?? null,
+        technicalAccuracy: evaluation.technicalAccuracy,
         strengths: evaluation.strengths,
         weaknesses: evaluation.weaknesses,
         suggestions: evaluation.suggestions,
         improvedAnswer: evaluation.improvedAnswer,
         promptVersion: "evaluate@1",
         model: provider.constructor.name,
+        latencyMs,
       },
     })
 
