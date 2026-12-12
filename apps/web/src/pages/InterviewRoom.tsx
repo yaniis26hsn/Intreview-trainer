@@ -37,6 +37,7 @@ export function InterviewRoom() {
   const [interviewStatus, setInterviewStatus] = useState("IN_PROGRESS")
   const [progress, setProgress] = useState({ answered: 0, total: 0 })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isEvaluating, setIsEvaluating] = useState(false)
   const [interview, setInterview] = useState<{
     id: string
     jobTitle: string
@@ -88,6 +89,11 @@ export function InterviewRoom() {
         setProgress(data.progress)
         setInterviewStatus(data.interviewStatus)
 
+        if (data.interviewStatus === "COMPLETED") {
+          navigate(`/interview/${id}/report`)
+          return
+        }
+
         if (data.nextQuestion) {
           setNextQuestion(data.nextQuestion)
         }
@@ -97,14 +103,46 @@ export function InterviewRoom() {
         setIsSubmitting(false)
       }
     },
-    [id, question, answer, interview]
+    [id, question, answer, interview, navigate]
   )
+
+  const handleRetryEvaluation = useCallback(async () => {
+    if (!question || !interview) return
+
+    setIsEvaluating(true)
+    try {
+      const res = await fetch(
+        `/api/v1/interviews/${id}/answers/${question.id}/retry-evaluation`,
+        {
+          method: "POST",
+        }
+      )
+      const data = await res.json()
+      if (!res.ok) {
+        alert(data.error?.message || "Failed to retry evaluation")
+        setIsEvaluating(false)
+        return
+      }
+      setEvaluation(data.evaluation)
+    } catch {
+      alert("Failed to retry evaluation")
+    } finally {
+      setIsEvaluating(false)
+    }
+  }, [id, question, interview])
 
   const handleNextQuestion = useCallback(() => {
     if (!nextQuestion) return
     setQuestion(nextQuestion)
     setNextQuestion(null)
     setEvaluation(null)
+  }, [nextQuestion])
+
+  const handleSkipEvaluation = useCallback(() => {
+    if (!nextQuestion) return
+    setEvaluation(null)
+    setQuestion(nextQuestion)
+    setNextQuestion(null)
   }, [nextQuestion])
 
   if (!interview || !question) {
@@ -127,7 +165,10 @@ export function InterviewRoom() {
       onAnswerChange={handleAnswerChange}
       onSubmit={handleSubmit}
       onNextQuestion={handleNextQuestion}
+      onSkipEvaluation={handleSkipEvaluation}
+      onRetryEvaluation={handleRetryEvaluation}
       isSubmitting={isSubmitting}
+      isEvaluating={isEvaluating}
     />
   )
 }

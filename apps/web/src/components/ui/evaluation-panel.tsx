@@ -1,7 +1,10 @@
 import * as React from "react"
+import { Button } from "./button.tsx"
 
 export function EvaluationPanel({
   evaluation,
+  onRetryEvaluation,
+  isEvaluating,
 }: {
   evaluation: {
     overallScore: number
@@ -16,6 +19,8 @@ export function EvaluationPanel({
     suggestions: string[]
     improvedAnswer: string
   }
+  onRetryEvaluation: () => void
+  isEvaluating: boolean
 }) {
   const scoreColor = (score: number) => {
     if (score < 5) return "text-destructive"
@@ -85,6 +90,17 @@ export function EvaluationPanel({
           {evaluation.improvedAnswer}
         </div>
       </details>
+
+      <div className="flex justify-end pt-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onRetryEvaluation}
+          disabled={isEvaluating}
+        >
+          {isEvaluating ? "Re-evaluating…" : "Retry evaluation"}
+        </Button>
+      </div>
     </div>
   )
 }

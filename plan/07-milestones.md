@@ -15,11 +15,11 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M1-P3 | Frontend setup wizard page | — | — | M1-P2 | ✅ Complete |
 |   M1-P4 | Frontend interview screen (question, answer, autosave) | — | — | M1-P3 | ✅ Complete |
 |   M1-P5 | Frontend end screen + resume flow | — | — | M1-P4 | ✅ Complete |
-| M2 | Answer Evaluation | V0.2 | 1–1.5 wk | M1 | 🚧 In progress |
+| M2 | Answer Evaluation | V0.2 | 1–1.5 wk | M1 | ✅ Complete |
 |   M2-P1 | Backend: complete interview, retry evaluation, summary, post-processor | — | — | M1 | ✅ Complete |
 |   M2-P2 | Backend: report endpoint | — | — | M2-P1 | ✅ Complete |
-|   M2-P3 | Frontend: report page | — | — | M2-P2 | 🚧 In progress |
-|   M2-P4 | Frontend: complete flow, retry, skip, skeletons | — | — | M2-P3 | ⬜ |
+|   M2-P3 | Frontend: report page | — | — | M2-P2 | ✅ Complete |
+|   M2-P4 | Frontend: complete flow, retry, skip, skeletons | — | — | M2-P3 | ✅ Complete |
 | M3 | Accounts & Persistence + BYOK | V0.3 | 2–2.5 wk | M2 |
 | M4 | Interview Types & Difficulty | V0.4 | 0.5–1 wk | M3 |
 | M5 | Progress Dashboard | V0.5 | 1 wk | M4 |

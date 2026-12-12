@@ -15,7 +15,10 @@ export function InterviewPage({
   onAnswerChange,
   onSubmit,
   onNextQuestion,
+  onSkipEvaluation,
+  onRetryEvaluation,
   isSubmitting,
+  isEvaluating,
 }: {
   interview: {
     id: string
@@ -57,7 +60,10 @@ export function InterviewPage({
   onAnswerChange: (_value: string) => void
   onSubmit: (_e: React.FormEvent) => void
   onNextQuestion: () => void
+  onSkipEvaluation: () => void
+  onRetryEvaluation: () => void
   isSubmitting: boolean
+  isEvaluating: boolean
 }) {
   const isComplete = interviewStatus === "COMPLETED"
 
@@ -104,15 +110,28 @@ export function InterviewPage({
 
               {evaluation && (
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
-                  <EvaluationPanel evaluation={evaluation} />
+                  <EvaluationPanel
+                    evaluation={evaluation}
+                    onRetryEvaluation={onRetryEvaluation}
+                    isEvaluating={isEvaluating}
+                  />
                 </div>
               )}
 
               {!evaluation && nextQuestion && (
-                <div className="flex justify-end">
-                  <Button onClick={onNextQuestion} className="w-auto">
+                <div className="flex justify-between">
+                  <Button onClick={onSkipEvaluation} variant="outline" size="sm">
+                    Skip evaluation
+                  </Button>
+                  <Button onClick={onNextQuestion} className="ml-2">
                     Next question
                   </Button>
+                </div>
+              )}
+
+              {isEvaluating && (
+                <div className="flex justify-center py-4">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                 </div>
               )}
             </div>
