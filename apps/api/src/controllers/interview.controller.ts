@@ -1,12 +1,13 @@
-import { Request, Response, NextFunction } from "express"
+import { Response, NextFunction } from "express"
 import { randomUUID } from "crypto"
 import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { createInterviewSchema } from "../../../../packages/shared/src/schemas/createInterview.schema.ts"
 import { interviewListSchema } from "../schemas/interview.schema.ts"
+import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 
 export const interviewController = {
-  async create(req: Request, res: Response, _next: NextFunction) {
+  async create(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
     const parsed = createInterviewSchema.safeParse(req.body)
     if (!parsed.success) {
       throw new AppError("VALIDATION_ERROR", "Invalid input", 400, parsed.error.flatten().fieldErrors)
@@ -14,7 +15,13 @@ export const interviewController = {
 
     const { jobTitle, experienceLevel, interviewType, difficulty, questionCount } = parsed.data
 
-    const guestToken = req.cookies.guest ?? randomUUID()
+    const userId = req.user?.sub
+    const guestToken = userId ? undefined : (req.cookies.guest as string | undefined) ?? randomUUID()
+
+    if (!userId && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
+
     res.cookie("guest", guestToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -30,6 +37,7 @@ export const interviewController = {
         interviewType,
         difficulty,
         questionCount,
+        userId,
         guestToken,
         status: "IN_PROGRESS",
         updatedAt: new Date(),
@@ -39,19 +47,26 @@ export const interviewController = {
     res.status(201).json({ interview, guestToken })
   },
 
-  async list(req: Request, res: Response, _next: NextFunction) {
+  async list(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
     const parsed = interviewListSchema.safeParse(req.query)
     if (!parsed.success) {
       throw new AppError("VALIDATION_ERROR", "Invalid input", 400, parsed.error.flatten().fieldErrors)
     }
 
     const { limit, cursor } = parsed.data
-    const guestToken = req.cookies.guest as string | undefined
+    const userId = req.user?.sub
+    const guestToken = userId ? undefined : (req.cookies.guest as string | undefined)
+
+    if (!userId && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
 
     const cursorId = typeof cursor === "string" ? cursor : undefined
 
     const where: Record<string, unknown> = {}
-    if (guestToken) {
+    if (userId) {
+      where.userId = userId
+    } else {
       where.guestToken = guestToken
     }
 
@@ -81,12 +96,19 @@ export const interviewController = {
     res.json({ items, nextCursor, hasMore })
   },
 
-  async get(req: Request, res: Response, _next: NextFunction) {
+  async get(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
     const { id } = req.params
-    const guestToken = req.cookies.guest as string | undefined
+    const userId = req.user?.sub
+    const guestToken = userId ? undefined : (req.cookies.guest as string | undefined)
+
+    if (!userId && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
 
     const where: Record<string, unknown> = { id }
-    if (guestToken) {
+    if (userId) {
+      where.userId = userId
+    } else {
       where.guestToken = guestToken
     }
 

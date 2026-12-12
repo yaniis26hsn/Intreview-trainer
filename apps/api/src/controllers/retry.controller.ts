@@ -1,8 +1,9 @@
-import { Request, Response, NextFunction } from "express"
+import { Response, NextFunction } from "express"
 import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { resolveProvider } from "../ai/resolve.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
+import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 
 type AnswerWithEvaluation = {
   id: string
@@ -31,15 +32,23 @@ type AnswerWithEvaluation = {
 }
 
 export const retryEvaluationController = {
-  async retry(req: Request, res: Response, _next: NextFunction) {
+  async retry(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
     const { id: interviewId, answerId } = req.params
     const interviewIdStr = String(interviewId)
     const answerIdStr = String(answerId)
-    const guestToken = req.cookies.guest as string | undefined
+    const userId = req.user?.sub
+    const guestToken = userId ? undefined : (req.cookies.guest as string | undefined)
 
-    // Verify the interview exists and belongs to this guest
+    if (!userId && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
+
+    // Verify the interview exists and belongs to this user/guest
     const interview = await prisma.interview.findFirst({
-      where: { id: interviewIdStr, ...(guestToken ? { guestToken } : {}) },
+      where: {
+        id: interviewIdStr,
+        ...(userId ? { userId } : { guestToken }),
+      },
       select: { id: true, jobTitle: true, interviewType: true, difficulty: true, providerConfigId: true },
     }) as { id: string; jobTitle: string; interviewType: string; difficulty: string; providerConfigId: string | null } | null
 

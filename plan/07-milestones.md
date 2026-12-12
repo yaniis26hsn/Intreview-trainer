@@ -20,7 +20,17 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M2-P2 | Backend: report endpoint | — | — | M2-P1 | ✅ Complete |
 |   M2-P3 | Frontend: report page | — | — | M2-P2 | ✅ Complete |
 |   M2-P4 | Frontend: complete flow, retry, skip, skeletons | — | — | M2-P3 | ✅ Complete |
-| M3 | Accounts & Persistence + BYOK | V0.3 | 2–2.5 wk | M2 |
+| M3 | Accounts & Persistence + BYOK | V0.3 | 2–2.5 wk | M2 | 🚧 In progress |
+|   M3-P1 | Backend: auth (register/login/logout/refresh/me) | — | — | M2 | ✅ Complete |
+|   M3-P2 | Backend: auth middleware + ownership enforcement | — | — | M3-P1 | ✅ Complete |
+|   M3-P3 | Backend: guest claim on register/login | — | — | M3-P2 | ✅ Complete |
+|   M3-P4 | Backend: provider configs CRUD (encrypted keys) | — | — | M3-P3 | ✅ Complete |
+|   M3-P5 | Frontend: provider setup UI | — | — | M3-P4 | 🚧 In progress |
+|   M3-P5 | Frontend: provider setup UI | — | — | M3-P4 | ⬜ |
+|   M3-P6 | Frontend: history page + pagination | — | — | M3-P5 | ⬜ |
+|   M3-P7 | Frontend: settings (name, password, delete account) | — | — | M3-P6 | ⬜ |
+|   M3-P8 | Backend: rate limiting + CSRF + abandon + sweep | — | — | M3-P7 | ⬜ |
+|   M3-P9 | Demo mode + UsageEvent | — | — | M3-P8 | ⬜ |
 | M4 | Interview Types & Difficulty | V0.4 | 0.5–1 wk | M3 |
 | M5 | Progress Dashboard | V0.5 | 1 wk | M4 |
 | M6 | CV-Based Interviews | V0.6 | 1–1.5 wk | M5 |

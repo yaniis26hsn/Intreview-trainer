@@ -12,6 +12,9 @@ import { answerRoutes } from "./routes/answer.routes.ts"
 import { completeRoutes } from "./routes/complete.routes.ts"
 import { retryRoutes } from "./routes/complete.routes.ts"
 import { reportRoutes } from "./routes/report.routes.ts"
+import { authRoutes } from "./routes/auth.routes.ts"
+import { providerRoutes } from "./routes/provider.routes.ts"
+import { authMiddleware } from "./middleware/auth.middleware.ts"
 
 export function createApp() {
   const app = express()
@@ -26,11 +29,13 @@ export function createApp() {
   app.use(requestIdMiddleware)
 
   app.use("/api/v1/health", healthRoutes)
-  app.use("/api/v1/interviews", interviewRoutes)
-  app.use("/api/v1/interviews", answerRoutes)
-  app.use("/api/v1/interviews", completeRoutes)
-  app.use("/api/v1/interviews", retryRoutes)
-  app.use("/api/v1/interviews", reportRoutes)
+  app.use("/api/v1/interviews", authMiddleware, interviewRoutes)
+  app.use("/api/v1/interviews", authMiddleware, answerRoutes)
+  app.use("/api/v1/interviews", authMiddleware, completeRoutes)
+  app.use("/api/v1/interviews", authMiddleware, retryRoutes)
+  app.use("/api/v1/interviews", authMiddleware, reportRoutes)
+  app.use("/api/v1/auth", authRoutes)
+  app.use("/api/v1/providers", authMiddleware, providerRoutes)
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found", requestId: res.get("X-Request-Id") } })

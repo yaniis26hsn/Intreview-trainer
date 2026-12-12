@@ -5,6 +5,8 @@ import { resolveProvider } from "../ai/resolve.ts"
 
 type InterviewWithEvaluations = {
   id: string
+  userId: string | null
+  guestToken: string | null
   jobTitle: string
   interviewType: string
   difficulty: string
@@ -43,10 +45,18 @@ export const completeController = {
   async complete(req: Request, res: Response, _next: NextFunction) {
     const { id: interviewId } = req.params
     const interviewIdStr = String(interviewId)
-    const guestToken = req.cookies.guest as string | undefined
+    const authReq = req as Request & { user?: { sub: string } }
+    const guestToken = authReq.user?.sub ? undefined : (req.cookies.guest as string | undefined)
+
+    if (!authReq.user?.sub && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
 
     const interview = (await prisma.interview.findFirst({
-      where: { id: interviewIdStr, ...(guestToken ? { guestToken } : {}) },
+      where: {
+        id: interviewIdStr,
+        ...(authReq.user?.sub ? { userId: authReq.user.sub } : { guestToken }),
+      },
       include: {
         questions: {
           orderBy: { order: "asc" },
@@ -67,13 +77,11 @@ export const completeController = {
       throw new AppError("CONFLICT", "Interview is not in progress", 409)
     }
 
-    // All questions must be answered
     const unanswered = interview.questions.filter(q => !q.answer)
     if (unanswered.length > 0) {
       throw new AppError("CONFLICT", "Not all questions have been answered", 409)
     }
 
-    // Resolve AI provider for summary generation
     const resolution = resolveProvider(interview.providerConfigId ?? undefined, undefined)
     if ("error" in resolution) {
       throw new AppError(resolution.error.code, resolution.error.message, 400, resolution.error.details)
@@ -81,7 +89,6 @@ export const completeController = {
 
     const { provider } = resolution
 
-    // Build summary input from evaluated answers
     const questionsForSummary = interview.questions.map(q => ({
       content: q.answer!.content,
       score: q.evaluation!.overallScore,
@@ -92,11 +99,9 @@ export const completeController = {
     const summary = await provider.generateSummary({ questions: questionsForSummary })
     const latencyMs = Date.now() - startTime
 
-    // Compute overall score from all evaluations
     const scores = interview.questions.map(q => q.evaluation!.overallScore)
     const overallScore = scores.reduce((sum, s) => sum + s, 0) / scores.length
 
-    // Persist summary and mark complete
     await prisma.interview.update({
       where: { id: interviewIdStr },
       data: {

@@ -1,6 +1,7 @@
-import { Request, Response, NextFunction } from "express"
+import { Response, NextFunction } from "express"
 import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
+import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 
 type InterviewReport = {
   id: string
@@ -50,13 +51,21 @@ type InterviewReport = {
 }
 
 export const reportController = {
-  async report(req: Request, res: Response, _next: NextFunction) {
+  async report(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
     const { id: interviewId } = req.params
     const interviewIdStr = String(interviewId)
-    const guestToken = req.cookies.guest as string | undefined
+    const userId = req.user?.sub
+    const guestToken = userId ? undefined : (req.cookies.guest as string | undefined)
+
+    if (!userId && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
 
     const interview = (await prisma.interview.findFirst({
-      where: { id: interviewIdStr, ...(guestToken ? { guestToken } : {}) },
+      where: {
+        id: interviewIdStr,
+        ...(userId ? { userId } : { guestToken }),
+      },
       include: {
         questions: {
           orderBy: { order: "asc" },

@@ -1,12 +1,15 @@
-import { Request, Response, NextFunction } from "express"
+import { Response, NextFunction } from "express"
 import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { submitAnswerSchema } from "../schemas/answer.schema.ts"
 import { resolveProvider } from "../ai/resolve.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
+import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 
 type InterviewWithQuestions = {
   id: string
+  userId: string | null
+  guestToken: string | null
   jobTitle: string
   experienceLevel: string
   interviewType: string
@@ -26,7 +29,7 @@ type InterviewWithQuestions = {
 }
 
 export const answerController = {
-  async submit(req: Request, res: Response, _next: NextFunction) {
+  async submit(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
     const { id: interviewId } = req.params
     const interviewIdStr = String(interviewId)
     const parsed = submitAnswerSchema.safeParse(req.body)
@@ -35,10 +38,18 @@ export const answerController = {
     }
 
     const { questionId, content } = parsed.data
-    const guestToken = req.cookies.guest as string | undefined
+    const userId = req.user?.sub
+    const guestToken = userId ? undefined : (req.cookies.guest as string | undefined)
+
+    if (!userId && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
 
     const interview = (await prisma.interview.findFirst({
-      where: { id: interviewIdStr, ...(guestToken ? { guestToken } : {}) },
+      where: {
+        id: interviewIdStr,
+        ...(userId ? { userId } : { guestToken }),
+      },
       include: { questions: { where: { id: questionId }, include: { answer: true } } },
     })) as InterviewWithQuestions | null
 

@@ -35,6 +35,7 @@ describe("POST /api/v1/interviews", () => {
     const app = createApp()
     const res = await request(app)
       .post("/api/v1/interviews")
+      .set("Cookie", "guest=guest-123")
       .send({ jobTitle: "Backend Engineer", interviewType: "TECHNICAL", difficulty: "HARD", questionCount: 5 })
       .expect(201)
 
@@ -47,9 +48,10 @@ describe("POST /api/v1/interviews", () => {
         interviewType: "TECHNICAL",
         difficulty: "HARD",
         questionCount: 5,
-        guestToken: expect.any(String),
+        guestToken: "guest-123",
         status: "IN_PROGRESS",
         updatedAt: expect.any(Date),
+        userId: undefined,
       },
     })
     expect(res.headers["set-cookie"]).toBeDefined()
@@ -59,6 +61,7 @@ describe("POST /api/v1/interviews", () => {
     const app = createApp()
     await request(app)
       .post("/api/v1/interviews")
+      .set("Cookie", "guest=guest-123")
       .send({ jobTitle: "x" })
       .expect(400)
     expect(vi.mocked(prisma.interview.create)).not.toHaveBeenCalled()
