@@ -84,7 +84,6 @@ export function SetupWizard() {
               min="1"
               max="20"
               defaultValue="5"
-              className="w-20"
             />
           </div>
 
