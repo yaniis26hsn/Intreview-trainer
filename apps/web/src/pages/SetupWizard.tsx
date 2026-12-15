@@ -25,6 +25,10 @@ export function SetupWizard() {
     })
     if (!res.ok) {
       const err = await res.json().catch(() => null)
+      if (err?.error?.code === "DEMO_LIMIT" || err?.error?.code === "DEMO_BUDGET_EXCEEDED") {
+        navigate("/demo-gate")
+        return
+      }
       alert(err?.error?.message || "Failed to create interview")
       return
     }

@@ -11,6 +11,10 @@ vi.mock("../src/lib/prisma.ts", () => ({
       findMany: vi.fn(),
       deleteMany: vi.fn(),
     },
+    usageEvent: {
+      findMany: vi.fn().mockResolvedValue([]),
+      create: vi.fn(),
+    },
   },
 }))
 
@@ -47,11 +51,12 @@ describe("POST /api/v1/interviews", () => {
         experienceLevel: "MID",
         interviewType: "TECHNICAL",
         difficulty: "HARD",
-        questionCount: 5,
+        questionCount: 3,
         guestToken: "guest-123",
         status: "IN_PROGRESS",
         updatedAt: expect.any(Date),
         userId: undefined,
+        isDemo: true,
       },
     })
     expect(res.headers["set-cookie"]).toBeDefined()

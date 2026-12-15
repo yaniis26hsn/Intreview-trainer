@@ -23,6 +23,9 @@ vi.mock("../src/lib/prisma.ts", () => ({
     question: {
       deleteMany: vi.fn(),
     },
+    usageEvent: {
+      create: vi.fn(),
+    },
   },
 }))
 

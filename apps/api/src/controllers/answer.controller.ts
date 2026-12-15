@@ -4,6 +4,7 @@ import { AppError } from "../middleware/error.middleware.ts"
 import { submitAnswerSchema } from "../schemas/answer.schema.ts"
 import { resolveProvider } from "../ai/resolve.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
+import { usageService } from "../services/usage.service.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 
 type InterviewWithQuestions = {
@@ -97,6 +98,18 @@ export const answerController = {
     })
     const latencyMs = Date.now() - startTime
 
+    // Record usage event for evaluation
+    await usageService.record({
+      userId,
+      interviewId: interviewIdStr,
+      task: "evaluateAnswer",
+      model: provider.constructor.name,
+      tokensIn: Math.ceil((question.content + content).length / 4),
+      tokensOut: Math.ceil(JSON.stringify(rawEvaluation).length / 4),
+      latencyMs,
+      ok: true,
+    })
+
     // Post-process: recompute scores, pair weaknesses↔suggestions, clamp lengths
     const isHROrBehavioral = interview.interviewType === "HR" || interview.interviewType === "BEHAVIORAL"
     const evaluation = processEvaluation(rawEvaluation, {
@@ -141,6 +154,18 @@ export const answerController = {
         total: interview.questionCount,
         askedCategories: interview.questions.map(q => q.category),
         previousQuestions: interview.questions.map(q => q.content),
+      })
+
+      // Record usage event for question generation
+      await usageService.record({
+        userId,
+        interviewId: interviewIdStr,
+        task: "generateQuestion",
+        model: provider.constructor.name,
+        tokensIn: Math.ceil(interview.questions.map(q => q.content).join(" ").length / 4),
+        tokensOut: Math.ceil(nextQ.content.length / 4),
+        latencyMs: 0,
+        ok: true,
       })
 
       const createdQuestion = await prisma.question.create({

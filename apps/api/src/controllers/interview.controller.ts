@@ -5,6 +5,8 @@ import { AppError } from "../middleware/error.middleware.ts"
 import { createInterviewSchema } from "../../../../packages/shared/src/schemas/createInterview.schema.ts"
 import { interviewListSchema } from "../schemas/interview.schema.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
+import { env } from "../config/env.ts"
+import { usageService } from "../services/usage.service.ts"
 
 export const interviewController = {
   async create(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
@@ -22,6 +24,38 @@ export const interviewController = {
       throw new AppError("UNAUTHORIZED", "Authentication required", 401)
     }
 
+    // Demo mode limits
+    let effectiveQuestionCount = questionCount
+    if (env.DEMO_ENABLED) {
+      // Cap questions at 3 in demo mode
+      effectiveQuestionCount = Math.min(questionCount, 3)
+
+      // Guest users are limited to 1 interview in demo mode
+      if (!userId && guestToken) {
+        const existingGuestInterview = await prisma.interview.findFirst({
+          where: { guestToken },
+          select: { id: true },
+        })
+        if (existingGuestInterview) {
+          throw new AppError(
+            "DEMO_LIMIT",
+            "Demo mode: one interview per guest. Connect a provider or create an account to continue.",
+            403,
+          )
+        }
+      }
+
+      // Global daily budget check
+      const dailyCost = await usageService.getDailyCost()
+      if (dailyCost >= env.DEMO_DAILY_BUDGET_USD) {
+        throw new AppError(
+          "DEMO_BUDGET_EXCEEDED",
+          "Demo daily budget exhausted. Please connect your own AI provider.",
+          403,
+        )
+      }
+    }
+
     res.cookie("guest", guestToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -36,11 +70,12 @@ export const interviewController = {
         experienceLevel,
         interviewType,
         difficulty,
-        questionCount,
+        questionCount: effectiveQuestionCount,
         userId,
         guestToken,
         status: "IN_PROGRESS",
         updatedAt: new Date(),
+        isDemo: env.DEMO_ENABLED,
       },
     })
 

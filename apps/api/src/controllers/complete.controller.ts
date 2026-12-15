@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express"
 import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { resolveProvider } from "../ai/resolve.ts"
+import { usageService } from "../services/usage.service.ts"
 
 type InterviewWithEvaluations = {
   id: string
@@ -98,6 +99,18 @@ export const completeController = {
     const startTime = Date.now()
     const summary = await provider.generateSummary({ questions: questionsForSummary })
     const latencyMs = Date.now() - startTime
+
+    // Record usage event for summary generation
+    await usageService.record({
+      userId: authReq.user?.sub ?? null,
+      interviewId: interviewIdStr,
+      task: "generateSummary",
+      model: provider.constructor.name,
+      tokensIn: Math.ceil(questionsForSummary.map(q => q.content).join(" ").length / 4),
+      tokensOut: Math.ceil(JSON.stringify(summary).length / 4),
+      latencyMs,
+      ok: true,
+    })
 
     const scores = interview.questions.map(q => q.evaluation!.overallScore)
     const overallScore = scores.reduce((sum, s) => sum + s, 0) / scores.length

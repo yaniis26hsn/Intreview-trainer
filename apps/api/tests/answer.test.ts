@@ -18,6 +18,9 @@ vi.mock("../src/lib/prisma.ts", () => ({
     question: {
       create: vi.fn(),
     },
+    usageEvent: {
+      create: vi.fn(),
+    },
   },
 }))
 
