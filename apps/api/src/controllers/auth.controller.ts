@@ -15,6 +15,19 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 })
 
+const updateNameSchema = z.object({
+  name: z.string().min(1).max(120),
+})
+
+const updatePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(10).max(128),
+})
+
+const deleteAccountSchema = z.object({
+  password: z.string().min(1).max(128),
+})
+
 export const authController = {
   async register(req: Request, res: Response, _next: NextFunction) {
     const parsed = registerSchema.safeParse(req.body)
@@ -118,5 +131,56 @@ export const authController = {
 
     const user = await authService.getUser(userId)
     res.json({ user })
+  },
+
+  async updateMe(req: Request, res: Response, _next: NextFunction) {
+    const userId = (req as any).user?.sub
+    if (!userId) {
+      throw new AppError("UNAUTHORIZED", "Not authenticated", 401)
+    }
+
+    const parsed = updateNameSchema.safeParse(req.body)
+    if (!parsed.success) {
+      throw new AppError("VALIDATION_ERROR", "Invalid input", 400, parsed.error.flatten().fieldErrors)
+    }
+
+    const user = await authService.updateName(userId, parsed.data.name)
+    res.json({ user })
+  },
+
+  async updatePassword(req: Request, res: Response, _next: NextFunction) {
+    const userId = (req as any).user?.sub
+    if (!userId) {
+      throw new AppError("UNAUTHORIZED", "Not authenticated", 401)
+    }
+
+    const parsed = updatePasswordSchema.safeParse(req.body)
+    if (!parsed.success) {
+      throw new AppError("VALIDATION_ERROR", "Invalid input", 400, parsed.error.flatten().fieldErrors)
+    }
+
+    await authService.updatePassword(
+      userId,
+      parsed.data.currentPassword,
+      parsed.data.newPassword
+    )
+    res.status(204).end()
+  },
+
+  async deleteMe(req: Request, res: Response, _next: NextFunction) {
+    const userId = (req as any).user?.sub
+    if (!userId) {
+      throw new AppError("UNAUTHORIZED", "Not authenticated", 401)
+    }
+
+    const parsed = deleteAccountSchema.safeParse(req.body)
+    if (!parsed.success) {
+      throw new AppError("VALIDATION_ERROR", "Invalid input", 400, parsed.error.flatten().fieldErrors)
+    }
+
+    await authService.deleteAccount(userId, parsed.data.password)
+    res.clearCookie("at", { path: "/" })
+    res.clearCookie("rt", { path: "/api/v1/auth" })
+    res.status(204).end()
   },
 }

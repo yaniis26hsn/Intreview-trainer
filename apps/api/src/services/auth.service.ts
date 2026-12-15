@@ -213,4 +213,63 @@ export const authService = {
     }
     return user
   },
+
+  async updateName(userId: string, name: string) {
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: { name },
+      select: { id: true, email: true, name: true, createdAt: true },
+    })
+    return user
+  },
+
+  async updatePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    })
+    if (!user) {
+      throw new AppError("NOT_FOUND", "User not found", 404)
+    }
+
+    const valid = await this.verifyPassword(currentPassword, user.passwordHash)
+    if (!valid) {
+      throw new AppError("UNAUTHORIZED", "Current password is incorrect", 401)
+    }
+
+    const passwordHash = await this.hashPassword(newPassword)
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    })
+
+    // Invalidate all other sessions: revoke every refresh token except the one
+    // tied to the current access token is not directly knowable here, so we
+    // revoke all refresh tokens to force re-login on all other devices.
+    await prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    })
+  },
+
+  async deleteAccount(userId: string, password: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    })
+    if (!user) {
+      throw new AppError("NOT_FOUND", "User not found", 404)
+    }
+
+    const valid = await this.verifyPassword(password, user.passwordHash)
+    if (!valid) {
+      throw new AppError("UNAUTHORIZED", "Password is incorrect", 401)
+    }
+
+    // Cascade deletes interviews, answers, evaluations, refreshTokens,
+    // providerConfigs, cvFiles, usageEvents via onDelete: Cascade / SetNull.
+    await prisma.user.delete({
+      where: { id: userId },
+    })
+  },
 }

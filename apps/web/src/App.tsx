@@ -5,6 +5,7 @@ import { InterviewRoom } from "./pages/InterviewRoom.tsx"
 import { ReportPage } from "./pages/ReportPage.tsx"
 import { ProvidersPage } from "./pages/ProvidersPage.tsx"
 import { HistoryPage } from "./pages/HistoryPage.tsx"
+import { SettingsPage } from "./pages/SettingsPage.tsx"
 
 export function App() {
   return (
@@ -14,6 +15,7 @@ export function App() {
       <Route path="/interview/:id" element={<InterviewRoom />} />
       <Route path="/interview/:id/report" element={<ReportPage />} />
       <Route path="/history" element={<HistoryPage />} />
+      <Route path="/settings" element={<SettingsPage />} />
       <Route path="/providers" element={<ProvidersPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
