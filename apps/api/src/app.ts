@@ -15,6 +15,8 @@ import { reportRoutes } from "./routes/report.routes.ts"
 import { authRoutes } from "./routes/auth.routes.ts"
 import { providerRoutes } from "./routes/provider.routes.ts"
 import { authMiddleware } from "./middleware/auth.middleware.ts"
+import { authRateLimit, apiRateLimit } from "./middleware/rateLimit.middleware.ts"
+import { csrfMiddleware } from "./middleware/csrf.middleware.ts"
 
 export function createApp() {
   const app = express()
@@ -29,13 +31,13 @@ export function createApp() {
   app.use(requestIdMiddleware)
 
   app.use("/api/v1/health", healthRoutes)
-  app.use("/api/v1/interviews", authMiddleware, interviewRoutes)
-  app.use("/api/v1/interviews", authMiddleware, answerRoutes)
-  app.use("/api/v1/interviews", authMiddleware, completeRoutes)
-  app.use("/api/v1/interviews", authMiddleware, retryRoutes)
-  app.use("/api/v1/interviews", authMiddleware, reportRoutes)
-  app.use("/api/v1/auth", authRoutes)
-  app.use("/api/v1/providers", authMiddleware, providerRoutes)
+  app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, interviewRoutes)
+  app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, answerRoutes)
+  app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, completeRoutes)
+  app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, retryRoutes)
+  app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, reportRoutes)
+  app.use("/api/v1/auth", authRateLimit, csrfMiddleware, authRoutes)
+  app.use("/api/v1/providers", authMiddleware, apiRateLimit, csrfMiddleware, providerRoutes)
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found", requestId: res.get("X-Request-Id") } })

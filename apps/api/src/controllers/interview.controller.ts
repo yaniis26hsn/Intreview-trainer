@@ -128,4 +128,61 @@ export const interviewController = {
 
     res.json({ interview })
   },
+
+  async abandon(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
+    const { id } = req.params
+    const interviewId = typeof id === "string" ? id : Array.isArray(id) ? id[0] : undefined
+    if (!interviewId) {
+      throw new AppError("NOT_FOUND", "Interview not found", 404)
+    }
+    const userId = req.user?.sub
+    const guestToken = userId ? undefined : (req.cookies.guest as string | undefined)
+
+    if (!userId && !guestToken) {
+      throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
+
+    const existing = await prisma.interview.findUnique({
+      where: { id: interviewId },
+      select: { id: true, userId: true, guestToken: true, status: true },
+    })
+    if (!existing) {
+      throw new AppError("NOT_FOUND", "Interview not found", 404)
+    }
+
+    const ownerMatch = userId
+      ? existing.userId === userId
+      : existing.guestToken === guestToken
+    if (!ownerMatch) {
+      throw new AppError("NOT_FOUND", "Interview not found", 404)
+    }
+
+    if (existing.status !== "IN_PROGRESS") {
+      throw new AppError("BAD_REQUEST", "Interview is not in progress", 400)
+    }
+
+    const interview = await prisma.interview.update({
+      where: { id: interviewId },
+      data: { status: "ABANDONED", updatedAt: new Date() },
+      select: { id: true, status: true },
+    })
+
+    res.json({ interview })
+  },
+}
+
+/**
+ * Sweep stale IN_PROGRESS interviews older than `maxAgeMs` and mark them ABANDONED.
+ * Intended to be run nightly (e.g. via cron or a scheduled job).
+ */
+export async function sweepAbandoned(maxAgeMs = 24 * 60 * 60 * 1000) {
+  const cutoff = new Date(Date.now() - maxAgeMs)
+  const result = await prisma.interview.updateMany({
+    where: {
+      status: "IN_PROGRESS",
+      updatedAt: { lt: cutoff },
+    },
+    data: { status: "ABANDONED", updatedAt: new Date() },
+  })
+  return result
 }
