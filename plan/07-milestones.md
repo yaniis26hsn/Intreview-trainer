@@ -27,9 +27,9 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M3-P4 | Backend: provider configs CRUD (encrypted keys) | — | — | M3-P3 | ✅ Complete |
 |   M3-P5 | Frontend: provider setup UI | — | — | M3-P4 | ✅ Complete |
 |   M3-P6 | Frontend: history page + pagination | — | — | M3-P5 | ✅ Complete |
-|   M3-P7 | Frontend: settings (name, password, delete account) | — | — | M3-P6 | ⬜ |
-|   M3-P8 | Backend: rate limiting + CSRF + abandon + sweep | — | — | M3-P7 | ⬜ |
-|   M3-P9 | Demo mode + UsageEvent | — | — | M3-P8 | ⬜ |
+|   M3-P7 | Frontend: settings (name, password, delete account) | — | — | M3-P6 | ✅ Complete |
+|   M3-P8 | Backend: rate limiting + CSRF + abandon + sweep | — | — | M3-P7 | ✅ Complete |
+|   M3-P9 | Demo mode + UsageEvent | — | — | M3-P8 | ✅ Complete |
 | M4 | Interview Types & Difficulty | V0.4 | 0.5–1 wk | M3 |
 | M5 | Progress Dashboard | V0.5 | 1 wk | M4 |
 | M6 | CV-Based Interviews | V0.6 | 1–1.5 wk | M5 |
