@@ -4,6 +4,7 @@ import { SetupWizard } from "./pages/SetupWizard.tsx"
 import { InterviewRoom } from "./pages/InterviewRoom.tsx"
 import { ReportPage } from "./pages/ReportPage.tsx"
 import { ProvidersPage } from "./pages/ProvidersPage.tsx"
+import { HistoryPage } from "./pages/HistoryPage.tsx"
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
       <Route path="/interview/new" element={<SetupWizard />} />
       <Route path="/interview/:id" element={<InterviewRoom />} />
       <Route path="/interview/:id/report" element={<ReportPage />} />
+      <Route path="/history" element={<HistoryPage />} />
       <Route path="/providers" element={<ProvidersPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

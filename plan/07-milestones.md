@@ -26,7 +26,7 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M3-P3 | Backend: guest claim on register/login | — | — | M3-P2 | ✅ Complete |
 |   M3-P4 | Backend: provider configs CRUD (encrypted keys) | — | — | M3-P3 | ✅ Complete |
 |   M3-P5 | Frontend: provider setup UI | — | — | M3-P4 | ✅ Complete |
-|   M3-P6 | Frontend: history page + pagination | — | — | M3-P5 | 🚧 In progress |
+|   M3-P6 | Frontend: history page + pagination | — | — | M3-P5 | ✅ Complete |
 |   M3-P7 | Frontend: settings (name, password, delete account) | — | — | M3-P6 | ⬜ |
 |   M3-P8 | Backend: rate limiting + CSRF + abandon + sweep | — | — | M3-P7 | ⬜ |
 |   M3-P9 | Demo mode + UsageEvent | — | — | M3-P8 | ⬜ |
