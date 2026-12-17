@@ -1,18 +1,81 @@
-import { InterviewAi, GenerateQuestionInput, EvaluateAnswerInput, SummaryInput, AnalyzeCvInput } from "../provider.ts"
-import { QuestionDraft, EvaluationDraft, InterviewSummary, CvProfile } from "../provider.ts"
-import { Difficulty } from "../../../../../packages/shared/src/enums.ts"
+import {
+  AnalyzeCvInput,
+  EvaluateAnswerInput,
+  GenerateQuestionInput,
+  InterviewAi,
+  InterviewSummary,
+  CvProfile,
+  QuestionDraft,
+  EvaluationDraft,
+  SummaryInput,
+} from "../provider.ts"
+import {
+  categoriesFor,
+  isControlledCategory,
+} from "../../../../../packages/shared/src/categories.ts"
+import { FAKE_QUESTION_BANK, FAKE_STUDENT_GENERAL_BANK } from "./fake-bank.ts"
+
+const FALLBACK_CATEGORY = "General / Introduction"
+const FALLBACK_QUESTION = "Tell me about yourself."
 
 export class FakeProvider implements InterviewAi {
-  async generateQuestion(_input: GenerateQuestionInput): Promise<QuestionDraft> {
+  async generateQuestion(input: GenerateQuestionInput): Promise<QuestionDraft> {
+    const categories = categoriesFor(input.interviewType)
+    const rawCategory =
+      categories[(input.order - 1) % categories.length] ?? FALLBACK_CATEGORY
+    const category = isControlledCategory(rawCategory)
+      ? rawCategory
+      : FALLBACK_CATEGORY
+
+    const useStudentBank =
+      input.interviewType === "GENERAL" && input.experienceLevel === "STUDENT"
+    const bank = useStudentBank ? FAKE_STUDENT_GENERAL_BANK : FAKE_QUESTION_BANK
+    const content = bank[category]?.[input.difficulty] ?? FALLBACK_QUESTION
+
+    const isFollowUp =
+      input.allowFollowUp === true &&
+      input.order > 1 &&
+      input.interviewType === "TECHNICAL" &&
+      input.difficulty === "HARD" &&
+      (input.followUpsUsed ?? 0) === 0
+
     return {
-      content: "Tell me about yourself and why you applied for this role.",
-      category: "General / Introduction",
-      difficulty: Difficulty.MEDIUM,
-      isFollowUp: false,
+      content,
+      category,
+      difficulty: input.difficulty,
+      isFollowUp,
     }
   }
 
-  async evaluateAnswer(_input: EvaluateAnswerInput): Promise<EvaluationDraft> {
+  async evaluateAnswer(input: EvaluateAnswerInput): Promise<EvaluationDraft> {
+    const wordCount = input.answer.trim().split(/\s+/).filter(Boolean).length
+    const shallow = wordCount < 40
+    const hardTechnical =
+      input.interviewType === "TECHNICAL" && input.difficulty === "HARD"
+
+    if (hardTechnical && shallow) {
+      return {
+        overallScore: 3,
+        relevance: 4,
+        clarity: 5,
+        completeness: 2,
+        structure: 3,
+        communication: 4,
+        technicalAccuracy: 3,
+        strengths: ["You answered the question directly"],
+        weaknesses: [
+          "No trade-offs or failure modes discussed",
+          "No concrete example or measurement",
+        ],
+        suggestions: [
+          "Name a specific trade-off",
+          "Describe what fails under load and how you'd measure it",
+        ],
+        improvedAnswer:
+          "A strong answer names the options, the trade-offs, the failure modes and how you would measure the result.",
+      }
+    }
+
     return {
       overallScore: 7,
       relevance: 8,
@@ -20,17 +83,23 @@ export class FakeProvider implements InterviewAi {
       completeness: 6,
       structure: 7,
       communication: 7,
+      technicalAccuracy: 7,
       strengths: ["Clear introduction", "Professional tone"],
       weaknesses: ["Could include more specific examples"],
       suggestions: ["Add a concrete project example"],
-      improvedAnswer: "I'm a software engineer with three years of experience building web applications. For example, at my last job I built a rate-limiting middleware that reduced API errors by 30%.",
+      improvedAnswer:
+        "I'm a software engineer with three years of experience building web applications. For example, at my last job I built a rate-limiting middleware that reduced API errors by 30%.",
     }
   }
 
   async generateSummary(_input: SummaryInput): Promise<InterviewSummary> {
     return {
       overallScore: 7,
-      byCategory: { Communication: 7, "Technical Knowledge": 7, "Problem Solving": 7 },
+      byCategory: {
+        Communication: 7,
+        "Technical Knowledge": 7,
+        "Problem Solving": 7,
+      },
       strongestAreas: ["Communication"],
       weakestAreas: ["Concrete examples"],
       recommendations: ["Practice STAR method answers"],

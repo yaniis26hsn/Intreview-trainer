@@ -13,6 +13,10 @@ export interface GenerateQuestionInput {
   total: number
   askedCategories: string[]
   previousQuestions: string[]
+  /** True when a follow-up question is allowed for this slot (HARD TECHNICAL only). */
+  allowFollowUp?: boolean
+  /** Number of follow-ups already asked in this interview. */
+  followUpsUsed?: number
 }
 
 export interface EvaluateAnswerInput {
