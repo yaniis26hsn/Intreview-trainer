@@ -20,6 +20,7 @@ const EnvSchema = z.object({
   DEMO_ENABLED: z.coerce.boolean().default(false),
   DEMO_DAILY_BUDGET_USD: z.coerce.number().default(2),
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+  STORAGE_LOCAL_DIR: z.string().default(".storage"),
   S3_ENDPOINT: z.string().optional(),
   S3_ACCESS_KEY: z.string().optional(),
   S3_SECRET_KEY: z.string().optional(),

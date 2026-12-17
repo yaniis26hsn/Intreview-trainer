@@ -24,6 +24,9 @@ pnpm-debug.log*
 # Prisma
 prisma/migrations/
 
+# Local CV storage (dev)
+.storage/
+
 # Coverage
 coverage/
 

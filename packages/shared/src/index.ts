@@ -26,3 +26,10 @@ export type {
 } from "./categories.js"
 export { createInterviewSchema } from "./schemas/createInterview.schema.js"
 export type { CreateInterviewInput } from "./schemas/createInterview.schema.js"
+export { cvProfileSchema } from "./schemas/cv.schema.js"
+export type {
+  CvProfile,
+  CvEducation,
+  CvExperience,
+  CvProject,
+} from "./schemas/cv.schema.js"

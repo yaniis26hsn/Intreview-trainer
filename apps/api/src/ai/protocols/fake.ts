@@ -14,6 +14,7 @@ import {
   isControlledCategory,
 } from "../../../../../packages/shared/src/categories.ts"
 import { FAKE_QUESTION_BANK, FAKE_STUDENT_GENERAL_BANK } from "./fake-bank.ts"
+import { analyseCvText } from "./fake-cv.ts"
 
 const FALLBACK_CATEGORY = "General / Introduction"
 const FALLBACK_QUESTION = "Tell me about yourself."
@@ -111,15 +112,8 @@ export class FakeProvider implements InterviewAi {
     }
   }
 
-  async analyzeCv(_input: AnalyzeCvInput): Promise<CvProfile> {
-    return {
-      education: [],
-      experience: [],
-      projects: [],
-      skills: [],
-      technologies: [],
-      summaryLine: "No CV data available.",
-    }
+  async analyzeCv(input: AnalyzeCvInput): Promise<CvProfile> {
+    return analyseCvText(input.text)
   }
 
   async ping(): Promise<{ ok: boolean; latencyMs: number; model: string }> {
