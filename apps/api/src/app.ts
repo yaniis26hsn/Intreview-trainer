@@ -7,6 +7,7 @@ import { env } from "./config/env.ts"
 import { requestIdMiddleware } from "./middleware/requestId.middleware.ts"
 import { errorMiddleware } from "./middleware/error.middleware.ts"
 import { healthRoutes } from "./routes/health.routes.ts"
+import { metaRoutes } from "./routes/meta.routes.ts"
 import { interviewRoutes } from "./routes/interview.routes.ts"
 import { answerRoutes } from "./routes/answer.routes.ts"
 import { completeRoutes } from "./routes/complete.routes.ts"
@@ -31,6 +32,7 @@ export function createApp() {
   app.use(requestIdMiddleware)
 
   app.use("/api/v1/health", healthRoutes)
+  app.use("/api/v1/meta", metaRoutes)
   app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, interviewRoutes)
   app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, answerRoutes)
   app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, completeRoutes)
