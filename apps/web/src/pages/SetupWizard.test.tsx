@@ -126,6 +126,7 @@ describe("SetupWizard (config-driven)", () => {
   it("submits the selected values to create an interview", async () => {
     vi.mocked(global.fetch)
       .mockResolvedValueOnce(new Response(JSON.stringify(metaConfig), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [] }), { status: 200 }))
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ interview: { id: "interview-42" } }), { status: 201 }),
       )
@@ -151,7 +152,9 @@ describe("SetupWizard (config-driven)", () => {
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("/interview/interview-42")
     })
-    const call = vi.mocked(global.fetch).mock.calls[1]
+    const call = vi
+      .mocked(global.fetch)
+      .mock.calls.find((c) => c[0] === "/api/v1/interviews" && (c[1] as { method?: string })?.method === "POST")
     expect(call?.[0]).toBe("/api/v1/interviews")
     const init = call?.[1] as { body?: string } | undefined
     expect(JSON.parse(String(init?.body))).toEqual({
@@ -160,6 +163,75 @@ describe("SetupWizard (config-driven)", () => {
       interviewType: "TECHNICAL",
       difficulty: "HARD",
       questionCount: 5,
+    })
+  })
+
+  it("lets an account holder attach a parsed CV and sends cvId", async () => {
+    const cvId = "11111111-1111-4111-8111-111111111111"
+    vi.mocked(global.fetch).mockImplementation(async (input) => {
+      const url = String(input)
+      if (url === "/api/v1/meta/config") {
+        return new Response(JSON.stringify(metaConfig), { status: 200 })
+      }
+      if (url === "/api/v1/cv") {
+        return new Response(
+          JSON.stringify({
+            items: [
+              { id: cvId, fileName: "alex-cv.pdf", status: "PARSED" },
+              { id: "broken-id", fileName: "scan.pdf", status: "FAILED" },
+            ],
+          }),
+          { status: 200 },
+        )
+      }
+      return new Response(
+        JSON.stringify({ interview: { id: "interview-77" } }),
+        { status: 201 },
+      )
+    })
+    render(<SetupWizard />)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("CV (optional)")).toBeInTheDocument()
+    })
+    await waitFor(() => {
+      expect(screen.getByRole("option", { name: "alex-cv.pdf" })).toBeInTheDocument()
+    })
+    expect(screen.queryByRole("option", { name: "scan.pdf" })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText("CV (optional)"), { target: { value: cvId } })
+    fireEvent.click(screen.getByRole("button", { name: "Start interview" }))
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/interview/interview-77")
+    })
+    const createCall = vi
+      .mocked(global.fetch)
+      .mock.calls.find(
+        (c) => c[0] === "/api/v1/interviews" && (c[1] as { method?: string })?.method === "POST",
+      )
+    const body = JSON.parse(String((createCall?.[1] as { body?: string } | undefined)?.body))
+    expect(body.cvId).toBe(cvId)
+  })
+
+  it("pre-selects a CV passed from the CV page (?cvId=...)", async () => {
+    const cvId = "11111111-1111-4111-8111-111111111111"
+    vi.mocked(useSearchParams).mockReturnValue([
+      new URLSearchParams(`cvId=${cvId}`),
+      vi.fn(),
+    ])
+    vi.mocked(global.fetch).mockImplementation(async (input) => {
+      const url = String(input)
+      if (url === "/api/v1/meta/config") {
+        return new Response(JSON.stringify(metaConfig), { status: 200 })
+      }
+      return new Response(
+        JSON.stringify({ items: [{ id: cvId, fileName: "alex-cv.pdf", status: "PARSED" }] }),
+        { status: 200 },
+      )
+    })
+    render(<SetupWizard />)
+    await waitFor(() => {
+      expect((screen.getByLabelText("CV (optional)") as HTMLSelectElement).value).toBe(cvId)
     })
   })
 

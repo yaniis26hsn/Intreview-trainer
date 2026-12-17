@@ -8,6 +8,7 @@ import { HistoryPage } from "./pages/HistoryPage.tsx"
 import { DashboardPage } from "./pages/DashboardPage.tsx"
 import { SettingsPage } from "./pages/SettingsPage.tsx"
 import { DemoGatePage } from "./pages/DemoGatePage.tsx"
+import { CvPage } from "./pages/CvPage.tsx"
 
 export function App() {
   return (
@@ -20,6 +21,7 @@ export function App() {
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/demo-gate" element={<DemoGatePage />} />
+      <Route path="/cv" element={<CvPage />} />
       <Route path="/providers" element={<ProvidersPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

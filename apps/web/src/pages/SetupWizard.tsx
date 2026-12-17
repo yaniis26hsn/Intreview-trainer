@@ -39,10 +39,17 @@ function pick<T extends { value: string }>(
   return options[0]?.value ?? ""
 }
 
+interface CvOption {
+  id: string
+  fileName: string
+  status: string
+}
+
 export function SetupWizard() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const prefillInterviewType = searchParams.get("interviewType")
+  const prefillCvId = searchParams.get("cvId")
   const [config, setConfig] = useState<MetaConfig | null>(null)
   const [loadError, setLoadError] = useState(false)
 
@@ -51,6 +58,8 @@ export function SetupWizard() {
   const [interviewType, setInterviewType] = useState("")
   const [difficulty, setDifficulty] = useState("")
   const [questionCount, setQuestionCount] = useState(5)
+  const [cvs, setCvs] = useState<CvOption[]>([])
+  const [cvId, setCvId] = useState(prefillCvId ?? "")
 
   useEffect(() => {
     let cancelled = false
@@ -85,6 +94,29 @@ export function SetupWizard() {
     }
   }, [prefillInterviewType])
 
+  useEffect(() => {
+    let cancelled = false
+    async function loadCvs() {
+      try {
+        const res = await fetch("/api/v1/cv")
+        if (!res.ok) return
+        const data = (await res.json()) as { items?: CvOption[] }
+        if (cancelled) return
+        const parsed = (data.items ?? []).filter((cv) => cv.status === "PARSED")
+        setCvs(parsed)
+        setCvId((prev) =>
+          prev && parsed.some((cv) => cv.id === prev) ? prev : "",
+        )
+      } catch {
+        // Guests or offline users simply don't get CV options.
+      }
+    }
+    void loadCvs()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const res = await fetch("/api/v1/interviews", {
@@ -96,6 +128,7 @@ export function SetupWizard() {
         interviewType,
         difficulty,
         questionCount,
+        ...(cvId ? { cvId } : {}),
       }),
     })
     if (!res.ok) {
@@ -240,6 +273,30 @@ export function SetupWizard() {
               value={questionCount}
               onChange={(e) => setQuestionCount(Number(e.target.value))}
             />
+          </div>
+
+          <div>
+            <Label htmlFor="cvSelect">CV (optional)</Label>
+            <select
+              id="cvSelect"
+              className={SELECT_CLASS}
+              value={cvId}
+              onChange={(e) => setCvId(e.target.value)}
+            >
+              <option value="">No CV</option>
+              {cvs.map((cv) => (
+                <option key={cv.id} value={cv.id}>
+                  {cv.fileName}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-slate-500">
+              With a CV attached, at least one in three questions references a real project or
+              technology from it.{" "}
+              <a href="/cv" className="text-primary underline underline-offset-4">
+                Manage CVs
+              </a>
+            </p>
           </div>
 
           <Button type="submit" className="w-full">
