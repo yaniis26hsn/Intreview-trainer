@@ -10,6 +10,7 @@
     "typecheck": "pnpm -r run typecheck",
     "lint": "eslint . --max-warnings 0",
     "test": "pnpm -r run test",
+    "eval": "pnpm --filter api run eval",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "db:migrate": "pnpm --filter api exec prisma migrate dev",
     "db:seed": "pnpm --filter api exec prisma db seed"

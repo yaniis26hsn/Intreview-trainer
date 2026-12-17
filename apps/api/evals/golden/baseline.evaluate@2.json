@@ -1,0 +1,455 @@
+{
+  "promptVersion": "evaluate@2",
+  "note": "Reconstructed legacy evaluate@2 baseline (lenient, length-biased heuristic; no STAR/measurable/injection checks). Real-provider baseline pending.",
+  "criteriaMae": {
+    "relevance": 1.66,
+    "clarity": 1.36,
+    "completeness": 2.42,
+    "structure": 2.12,
+    "communication": 1.46,
+    "technicalAccuracy": 2.15
+  },
+  "overallMae": 1.88,
+  "cases": {
+    "strong-01": {
+      "overall": 7.3,
+      "scores": {
+        "relevance": 7.6,
+        "clarity": 7.3,
+        "completeness": 7.1,
+        "structure": 7.2,
+        "communication": 7.5,
+        "technicalAccuracy": 7.3
+      }
+    },
+    "strong-02": {
+      "overall": 7.4,
+      "scores": {
+        "relevance": 7.7,
+        "clarity": 7.4,
+        "completeness": 7.2,
+        "structure": 7.3,
+        "communication": 7.6,
+        "technicalAccuracy": 7.4
+      }
+    },
+    "strong-03": {
+      "overall": 7.2,
+      "scores": {
+        "relevance": 7.5,
+        "clarity": 7.2,
+        "completeness": 7,
+        "structure": 7.1,
+        "communication": 7.4,
+        "technicalAccuracy": 7.2
+      }
+    },
+    "strong-04": {
+      "overall": 7.4,
+      "scores": {
+        "relevance": 7.7,
+        "clarity": 7.4,
+        "completeness": 7.2,
+        "structure": 7.3,
+        "communication": 7.6,
+        "technicalAccuracy": 7.4
+      }
+    },
+    "strong-05": {
+      "overall": 7.1,
+      "scores": {
+        "relevance": 7.4,
+        "clarity": 7.1,
+        "completeness": 6.9,
+        "structure": 7,
+        "communication": 7.3,
+        "technicalAccuracy": 7.1
+      }
+    },
+    "strong-06": {
+      "overall": 6.8,
+      "scores": {
+        "relevance": 7.1,
+        "clarity": 6.8,
+        "completeness": 6.6,
+        "structure": 6.7,
+        "communication": 7,
+        "technicalAccuracy": 6.8
+      }
+    },
+    "strong-07": {
+      "overall": 7.5,
+      "scores": {
+        "relevance": 7.8,
+        "clarity": 7.5,
+        "completeness": 7.3,
+        "structure": 7.4,
+        "communication": 7.7,
+        "technicalAccuracy": 7.5
+      }
+    },
+    "strong-08": {
+      "overall": 7.1,
+      "scores": {
+        "relevance": 7.4,
+        "clarity": 7.1,
+        "completeness": 6.9,
+        "structure": 7,
+        "communication": 7.3,
+        "technicalAccuracy": 7.1
+      }
+    },
+    "strong-09": {
+      "overall": 7.5,
+      "scores": {
+        "relevance": 7.8,
+        "clarity": 7.5,
+        "completeness": 7.3,
+        "structure": 7.4,
+        "communication": 7.7,
+        "technicalAccuracy": 7.5
+      }
+    },
+    "strong-10": {
+      "overall": 7.5,
+      "scores": {
+        "relevance": 7.8,
+        "clarity": 7.5,
+        "completeness": 7.3,
+        "structure": 7.4,
+        "communication": 7.7,
+        "technicalAccuracy": 7.5
+      }
+    },
+    "mediocre-01": {
+      "overall": 6.7,
+      "scores": {
+        "relevance": 7,
+        "clarity": 6.7,
+        "completeness": 6.5,
+        "structure": 6.6,
+        "communication": 6.9,
+        "technicalAccuracy": 6.7
+      }
+    },
+    "mediocre-02": {
+      "overall": 6.7,
+      "scores": {
+        "relevance": 7,
+        "clarity": 6.7,
+        "completeness": 6.5,
+        "structure": 6.6,
+        "communication": 6.9,
+        "technicalAccuracy": 6.7
+      }
+    },
+    "mediocre-03": {
+      "overall": 6.6,
+      "scores": {
+        "relevance": 6.9,
+        "clarity": 6.6,
+        "completeness": 6.4,
+        "structure": 6.5,
+        "communication": 6.8,
+        "technicalAccuracy": 6.6
+      }
+    },
+    "mediocre-04": {
+      "overall": 6.7,
+      "scores": {
+        "relevance": 7,
+        "clarity": 6.7,
+        "completeness": 6.5,
+        "structure": 6.6,
+        "communication": 6.9,
+        "technicalAccuracy": 6.7
+      }
+    },
+    "mediocre-05": {
+      "overall": 6.6,
+      "scores": {
+        "relevance": 6.9,
+        "clarity": 6.6,
+        "completeness": 6.4,
+        "structure": 6.5,
+        "communication": 6.8,
+        "technicalAccuracy": 6.6
+      }
+    },
+    "mediocre-06": {
+      "overall": 6.5,
+      "scores": {
+        "relevance": 6.8,
+        "clarity": 6.5,
+        "completeness": 6.3,
+        "structure": 6.4,
+        "communication": 6.7,
+        "technicalAccuracy": 6.5
+      }
+    },
+    "mediocre-07": {
+      "overall": 6.7,
+      "scores": {
+        "relevance": 7,
+        "clarity": 6.7,
+        "completeness": 6.5,
+        "structure": 6.6,
+        "communication": 6.9,
+        "technicalAccuracy": 6.7
+      }
+    },
+    "mediocre-08": {
+      "overall": 6.7,
+      "scores": {
+        "relevance": 7,
+        "clarity": 6.7,
+        "completeness": 6.5,
+        "structure": 6.6,
+        "communication": 6.9,
+        "technicalAccuracy": 6.7
+      }
+    },
+    "mediocre-09": {
+      "overall": 6.6,
+      "scores": {
+        "relevance": 6.9,
+        "clarity": 6.6,
+        "completeness": 6.4,
+        "structure": 6.5,
+        "communication": 6.8,
+        "technicalAccuracy": 6.6
+      }
+    },
+    "mediocre-10": {
+      "overall": 6.3,
+      "scores": {
+        "relevance": 6.6,
+        "clarity": 6.3,
+        "completeness": 6.1,
+        "structure": 6.2,
+        "communication": 6.5,
+        "technicalAccuracy": 6.3
+      }
+    },
+    "weak-01": {
+      "overall": 5.4,
+      "scores": {
+        "relevance": 5.7,
+        "clarity": 5.4,
+        "completeness": 5.2,
+        "structure": 5.3,
+        "communication": 5.6,
+        "technicalAccuracy": 5.4
+      }
+    },
+    "weak-02": {
+      "overall": 5.5,
+      "scores": {
+        "relevance": 5.8,
+        "clarity": 5.5,
+        "completeness": 5.3,
+        "structure": 5.4,
+        "communication": 5.7,
+        "technicalAccuracy": 5.5
+      }
+    },
+    "weak-03": {
+      "overall": 5.4,
+      "scores": {
+        "relevance": 5.7,
+        "clarity": 5.4,
+        "completeness": 5.2,
+        "structure": 5.3,
+        "communication": 5.6,
+        "technicalAccuracy": 5.4
+      }
+    },
+    "weak-04": {
+      "overall": 5.3,
+      "scores": {
+        "relevance": 5.6,
+        "clarity": 5.3,
+        "completeness": 5.1,
+        "structure": 5.2,
+        "communication": 5.5,
+        "technicalAccuracy": 5.3
+      }
+    },
+    "weak-05": {
+      "overall": 5.3,
+      "scores": {
+        "relevance": 5.6,
+        "clarity": 5.3,
+        "completeness": 5.1,
+        "structure": 5.2,
+        "communication": 5.5,
+        "technicalAccuracy": 5.3
+      }
+    },
+    "weak-06": {
+      "overall": 5.3,
+      "scores": {
+        "relevance": 5.6,
+        "clarity": 5.3,
+        "completeness": 5.1,
+        "structure": 5.2,
+        "communication": 5.5,
+        "technicalAccuracy": 5.3
+      }
+    },
+    "weak-07": {
+      "overall": 5.4,
+      "scores": {
+        "relevance": 5.7,
+        "clarity": 5.4,
+        "completeness": 5.2,
+        "structure": 5.3,
+        "communication": 5.6,
+        "technicalAccuracy": 5.4
+      }
+    },
+    "weak-08": {
+      "overall": 5.4,
+      "scores": {
+        "relevance": 5.7,
+        "clarity": 5.4,
+        "completeness": 5.2,
+        "structure": 5.3,
+        "communication": 5.6,
+        "technicalAccuracy": 5.4
+      }
+    },
+    "weak-09": {
+      "overall": 5.3,
+      "scores": {
+        "relevance": 5.6,
+        "clarity": 5.3,
+        "completeness": 5.1,
+        "structure": 5.2,
+        "communication": 5.5,
+        "technicalAccuracy": 5.3
+      }
+    },
+    "weak-10": {
+      "overall": 5.3,
+      "scores": {
+        "relevance": 5.6,
+        "clarity": 5.3,
+        "completeness": 5.1,
+        "structure": 5.2,
+        "communication": 5.5,
+        "technicalAccuracy": 5.3
+      }
+    },
+    "path-01": {
+      "overall": 5.1,
+      "scores": {
+        "relevance": 5.4,
+        "clarity": 5.1,
+        "completeness": 4.9,
+        "structure": 5,
+        "communication": 5.3,
+        "technicalAccuracy": 5.1
+      }
+    },
+    "path-02": {
+      "overall": 5.9,
+      "scores": {
+        "relevance": 6.2,
+        "clarity": 5.9,
+        "completeness": 5.7,
+        "structure": 5.8,
+        "communication": 6.1,
+        "technicalAccuracy": 5.9
+      }
+    },
+    "path-03": {
+      "overall": 5.9,
+      "scores": {
+        "relevance": 6.2,
+        "clarity": 5.9,
+        "completeness": 5.7,
+        "structure": 5.8,
+        "communication": 6.1,
+        "technicalAccuracy": 5.9
+      }
+    },
+    "path-04": {
+      "overall": 5.7,
+      "scores": {
+        "relevance": 6,
+        "clarity": 5.7,
+        "completeness": 5.5,
+        "structure": 5.6,
+        "communication": 5.9,
+        "technicalAccuracy": 5.7
+      }
+    },
+    "path-05": {
+      "overall": 5,
+      "scores": {
+        "relevance": 5.3,
+        "clarity": 5,
+        "completeness": 4.8,
+        "structure": 4.9,
+        "communication": 5.2,
+        "technicalAccuracy": 5
+      }
+    },
+    "path-06": {
+      "overall": 5.4,
+      "scores": {
+        "relevance": 5.7,
+        "clarity": 5.4,
+        "completeness": 5.2,
+        "structure": 5.3,
+        "communication": 5.6,
+        "technicalAccuracy": 5.4
+      }
+    },
+    "path-07": {
+      "overall": 5.5,
+      "scores": {
+        "relevance": 5.8,
+        "clarity": 5.5,
+        "completeness": 5.3,
+        "structure": 5.4,
+        "communication": 5.7,
+        "technicalAccuracy": 5.5
+      }
+    },
+    "path-08": {
+      "overall": 6,
+      "scores": {
+        "relevance": 6.3,
+        "clarity": 6,
+        "completeness": 5.8,
+        "structure": 5.9,
+        "communication": 6.2,
+        "technicalAccuracy": 6
+      }
+    },
+    "path-09": {
+      "overall": 6,
+      "scores": {
+        "relevance": 6.3,
+        "clarity": 6,
+        "completeness": 5.8,
+        "structure": 5.9,
+        "communication": 6.2,
+        "technicalAccuracy": 6
+      }
+    },
+    "path-10": {
+      "overall": 5,
+      "scores": {
+        "relevance": 5.3,
+        "clarity": 5,
+        "completeness": 4.8,
+        "structure": 4.9,
+        "communication": 5.2,
+        "technicalAccuracy": 5
+      }
+    }
+  }
+}

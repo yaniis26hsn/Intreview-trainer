@@ -204,7 +204,7 @@ export function heuristicEvaluation(input: EvaluateAnswerInput): EvaluationDraft
       3 * repetitionPenalty
     completeness =
       1.5 +
-      4 * starRatio +
+      3.5 * starRatio +
       1.5 * lengthFactor +
       1.5 * measurable +
       1.5 * specificity -
