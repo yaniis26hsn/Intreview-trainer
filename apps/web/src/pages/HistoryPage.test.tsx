@@ -69,7 +69,7 @@ describe("HistoryPage", () => {
     })
   })
 
-  it("navigates to interview detail when clicking an interview", async () => {
+  it("navigates to the report when clicking a completed interview", async () => {
     vi.mocked(global.fetch).mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -97,7 +97,57 @@ describe("HistoryPage", () => {
       expect(screen.getByText("Backend Engineer")).toBeInTheDocument()
     })
     fireEvent.click(screen.getByText("Backend Engineer"))
-    expect(mockNavigate).toHaveBeenCalledWith("/interview/interview-1")
+    expect(mockNavigate).toHaveBeenCalledWith("/interview/interview-1/report")
+    expect(screen.getByRole("link", { name: "View report" })).toHaveAttribute(
+      "href",
+      "/interview/interview-1/report",
+    )
+  })
+
+  it("links every completed history row to its report and in-progress rows to the room", async () => {
+    vi.mocked(global.fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          items: [
+            {
+              id: "interview-1",
+              jobTitle: "Backend Engineer",
+              interviewType: "TECHNICAL",
+              difficulty: "HARD",
+              questionCount: 5,
+              status: "COMPLETED",
+              overallScore: 7.5,
+              createdAt: "2026-12-10T10:00:00Z",
+              completedAt: "2026-12-10T10:15:00Z",
+            },
+            {
+              id: "interview-2",
+              jobTitle: "Product Manager",
+              interviewType: "GENERAL",
+              difficulty: "EASY",
+              questionCount: 3,
+              status: "IN_PROGRESS",
+              overallScore: null,
+              createdAt: "2026-12-09T10:00:00Z",
+              completedAt: null,
+            },
+          ],
+          nextCursor: null,
+          hasMore: false,
+        }),
+        { status: 200 },
+      ),
+    )
+    render(<HistoryPage />)
+    await waitFor(() => {
+      expect(screen.getByText("Product Manager")).toBeInTheDocument()
+    })
+    const reportLinks = screen.getAllByRole("link", { name: "View report" })
+    expect(reportLinks).toHaveLength(1)
+    expect(reportLinks[0]).toHaveAttribute("href", "/interview/interview-1/report")
+
+    fireEvent.click(screen.getByText("Product Manager"))
+    expect(mockNavigate).toHaveBeenCalledWith("/interview/interview-2")
   })
 
   it("loads more interviews when clicking load more", async () => {

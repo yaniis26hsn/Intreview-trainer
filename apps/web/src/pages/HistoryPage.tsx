@@ -124,7 +124,17 @@ export function HistoryPage() {
           <>
             <div className="space-y-3">
               {interviews.map((interview) => (
-                <div key={interview.id} className="border border-slate-200 rounded-lg p-4 hover:border-primary/50 transition-colors cursor-pointer" onClick={() => navigate(`/interview/${interview.id}`)}>
+                <div
+                  key={interview.id}
+                  className="border border-slate-200 rounded-lg p-4 hover:border-primary/50 transition-colors cursor-pointer"
+                  onClick={() =>
+                    navigate(
+                      interview.status === "COMPLETED"
+                        ? `/interview/${interview.id}/report`
+                        : `/interview/${interview.id}`,
+                    )
+                  }
+                >
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-sm font-medium text-slate-900">{interview.jobTitle}</h3>
                     <span className={`
@@ -144,7 +154,17 @@ export function HistoryPage() {
                     <InterviewProgress answered={interview.questionCount} total={interview.questionCount} />
                     <div className="flex justify-between text-xs text-slate-500 mt-1">
                       <span>{new Date(interview.createdAt).toLocaleDateString()}</span>
-                      {interview.completedAt && <span>{new Date(interview.completedAt).toLocaleDateString()}</span>}
+                      {interview.status === "COMPLETED" ? (
+                        <a
+                          href={`/interview/${interview.id}/report`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="font-medium text-primary underline underline-offset-4"
+                        >
+                          View report
+                        </a>
+                      ) : (
+                        <span>{interview.completedAt ? new Date(interview.completedAt).toLocaleDateString() : "In progress"}</span>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useNavigate } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
 import { Button } from "../components/ui/button.tsx"
 import { Input } from "../components/ui/input.tsx"
 import { Label } from "../components/ui/label.tsx"
@@ -41,6 +41,8 @@ function pick<T extends { value: string }>(
 
 export function SetupWizard() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const prefillInterviewType = searchParams.get("interviewType")
   const [config, setConfig] = useState<MetaConfig | null>(null)
   const [loadError, setLoadError] = useState(false)
 
@@ -61,7 +63,16 @@ export function SetupWizard() {
         if (cancelled) return
         setConfig(data)
         setExperienceLevel((prev) => pick(data.experienceLevels, prev, "MID"))
-        setInterviewType((prev) => pick(data.interviewTypes, prev, "GENERAL"))
+        setInterviewType((prev) => {
+          if (data.interviewTypes.some((option) => option.value === prev)) return prev
+          if (
+            prefillInterviewType &&
+            data.interviewTypes.some((option) => option.value === prefillInterviewType)
+          ) {
+            return prefillInterviewType
+          }
+          return pick(data.interviewTypes, prev, "GENERAL")
+        })
         setDifficulty((prev) => pick(data.difficulties, prev, "MEDIUM"))
         const [min, max] = data.questionCountRange
         setQuestionCount((prev) => Math.min(Math.max(prev, min), max))
@@ -72,7 +83,7 @@ export function SetupWizard() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [prefillInterviewType])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

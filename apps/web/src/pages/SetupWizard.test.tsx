@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render, screen, waitFor, fireEvent } from "@testing-library/react"
-import { useNavigate } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
 import { SetupWizard } from "./SetupWizard.tsx"
 
 vi.mock("react-router", () => ({
   useNavigate: vi.fn(),
+  useSearchParams: vi.fn(),
 }))
 
 const metaConfig = {
@@ -48,6 +49,7 @@ describe("SetupWizard (config-driven)", () => {
 
   beforeEach(() => {
     vi.mocked(useNavigate).mockReturnValue(mockNavigate)
+    vi.mocked(useSearchParams).mockReturnValue([new URLSearchParams(), vi.fn()])
     global.fetch = vi.fn()
   })
 
@@ -159,5 +161,40 @@ describe("SetupWizard (config-driven)", () => {
       difficulty: "HARD",
       questionCount: 5,
     })
+  })
+
+  it("pre-fills the interview type from a practise link (?interviewType=TECHNICAL)", async () => {
+    vi.mocked(useSearchParams).mockReturnValue([
+      new URLSearchParams("interviewType=TECHNICAL"),
+      vi.fn(),
+    ])
+    vi.mocked(global.fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify(metaConfig), { status: 200 }),
+    )
+    render(<SetupWizard />)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Interview type")).toBeInTheDocument()
+    })
+    expect((screen.getByLabelText("Interview type") as HTMLSelectElement).value).toBe(
+      "TECHNICAL",
+    )
+    expect(screen.getByText("Depth and trade-offs.")).toBeInTheDocument()
+  })
+
+  it("falls back to the default type when the URL pre-fill is unknown", async () => {
+    vi.mocked(useSearchParams).mockReturnValue([
+      new URLSearchParams("interviewType=NOT_A_TYPE"),
+      vi.fn(),
+    ])
+    vi.mocked(global.fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify(metaConfig), { status: 200 }),
+    )
+    render(<SetupWizard />)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Interview type")).toBeInTheDocument()
+    })
+    expect((screen.getByLabelText("Interview type") as HTMLSelectElement).value).toBe("HR")
   })
 })
