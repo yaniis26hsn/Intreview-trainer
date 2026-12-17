@@ -56,11 +56,11 @@
 | Milestone | Status | Notes |
 |-----------|--------|-------|
 | M0 — Foundation & Scaffold | ✅ complete | All code written, typecheck/lint/test/build green. D-12 rename blocked (session inside folder). |
-| M1 — V0.1 Basic Interview Chat | ⬜ | |
-| M2 — V0.2 Answer Evaluation | ⬜ | |
-| M3 — V0.3 Accounts & Persistence | ⬜ | + BYOK providers & demo gate (D-13/D-14) |
+| M1 — V0.1 Basic Interview Chat | ✅ | guest sessions, create/answer flow, wizard + room UI |
+| M2 — V0.2 Answer Evaluation | ✅ | evaluation post-processor, complete/retry, report page |
+| M3 — V0.3 Accounts & Persistence | ✅ | auth, BYOK providers & demo gate (D-13/D-14), history/settings |
 | M4 — V0.4 Types & Difficulty | ✅ | enum exists from M1; M4 = full catalog + calibration (D-03) |
-| M5 — V0.5 Progress Dashboard | ⬜ | computed stats, no `Progress` table (D-05) |
+| M5 — V0.5 Progress Dashboard | ✅ | computed stats, no `Progress` table (D-05) |
 | M6 — V0.6 CV-Based Interviews | ⬜ | |
 | M7 — V0.7 Advanced Evaluation | ⬜ | reframed as a quality track (D-08) |
 | M8 — V0.8 Voice Interviews | ⬜ | provider decision pending (Q-03) |

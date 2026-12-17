@@ -261,17 +261,20 @@ Re-runs evaluation for one answer (used when the first call failed or scored abs
 
 ### `GET /stats` (`D-09`)
 
+Query: `?range=30d|90d|all` (default `all`; invalid value → `400 VALIDATION_ERROR`). Requires an account (`401` for guests); only the caller's non-abandoned interviews are included.
+
 ```json
 {
   "totals": { "interviews": 12, "completed": 10, "averageScore": 7.1, "bestScore": 8.4 },
   "byCategory": { "Communication": 7.9, "Technical Knowledge": 6.8, "Problem Solving": 7.2, "Answer Structure": 6.5 },
-  "progression": [{ "date": "2026-01-03", "score": 6.2, "interviewId": "..." }],
+  "progression": [{ "date": "2026-01-03", "score": 6.2, "interviewId": "...", "jobTitle": "Backend Engineer", "interviewType": "TECHNICAL" }],
   "commonWeaknesses": [{ "label": "No measurable results", "count": 6 }],
+  "recentInterviews": [{ "id": "...", "jobTitle": "...", "interviewType": "TECHNICAL", "difficulty": "HARD", "status": "COMPLETED", "overallScore": 7.4, "createdAt": "...", "completedAt": "..." }],
   "range": "all | 30d | 90d"
 }
 ```
 
-One query per block, all scoped to the caller. `commonWeaknesses` is computed by normalising the `weaknesses[]` arrays (lowercase, strip punctuation, group by similarity). Initially exact-string grouping; M7 upgrades to embedding clustering if needed.
+All blocks are computed on demand from `Interview` + `Evaluation` rows, scoped to the caller and the selected range. `commonWeaknesses` is computed by normalising the `weaknesses[]` arrays (lowercase, trim, collapse whitespace, strip trailing punctuation, group exact matches; top 5 with counts). Initially exact-string grouping; M7 upgrades to embedding clustering if needed. See `E-17` (category mapping, recent interviews, progression fields).
 
 ## 5. CV
 

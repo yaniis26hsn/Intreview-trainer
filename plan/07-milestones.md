@@ -36,7 +36,11 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M4-P3 | Backend: weighted rubric scoring per type/difficulty | — | — | M4-P2 | ✅ Complete |
 |   M4-P4 | Backend + Web: `GET /meta/config` endpoint + config-driven wizard | — | — | M4-P3 | ✅ Complete |
 |   M4-P5 | Backend: calibrated question flow (create/get/answers, follow-ups), golden review doc | — | — | M4-P4 | ✅ Complete |
-| M5 | Progress Dashboard | V0.5 | 1 wk | M4 |
+| M5 | Progress Dashboard | V0.5 | 1 wk | M4 | ✅ Complete |
+|   M5-P1 | Backend: `GET /stats` with range filter, weakness normalisation, aggregation tests | — | — | M4 | ✅ Complete |
+|   M5-P2 | Frontend: dashboard KPI cards, progression chart, category radar, weakness list, empty states | — | — | M5-P1 | ✅ Complete |
+|   M5-P3 | Frontend: practise pre-fill + wizard query params, report links on history rows | — | — | M5-P2 | ✅ Complete |
+|   M5-P4 | Accessibility review + docs/decision log | — | — | M5-P3 | ✅ Complete |
 | M6 | CV-Based Interviews | V0.6 | 1–1.5 wk | M5 |
 | M7 | Advanced Evaluation (quality track) | V0.7 | 1–1.5 wk | M6 |
 | M8 | Voice Interviews | V0.8 | 1.5–2 wk | M7 |
@@ -253,7 +257,7 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 
 ---
 
-### M5 — V0.5 Progress Dashboard ⬜
+### M5 — V0.5 Progress Dashboard ✅
 
 **Goal:** the retention loop. The user can *see* improvement and know what to practise next.
 
@@ -280,6 +284,8 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 7. Colour-blind check: score colours remain distinguishable in a grayscale screenshot test (or manual review documented).
 
 **Demo:** seeded account → dashboard → switch ranges → click the weakest area → wizard opens pre-filled → complete a new interview → return → the line chart extends.
+
+**Status (2026-12-17):** all acceptance criteria implemented and covered by tests; colour-blind check recorded as a documented manual review in `apps/web/evals/dashboard-accessibility.md` (`E-17`, `E-18`). Seeded-data KPIs, chart ordering/tooltip, URL range sync, weakness grouping, 0-interview empty state and the pure-computation p95 budget are tested (`m5-p1.test.ts`, `DashboardPage.test.tsx`, `dashboard.test.ts`).
 
 ---
 
