@@ -255,7 +255,7 @@ describe("POST /api/v1/interviews/:id/answers/:answerId/retry-evaluation", () =>
         weaknesses: ["Brief"],
         suggestions: ["Add detail"],
         improvedAnswer: "Better answer.",
-        promptVersion: "evaluate@1",
+        promptVersion: "evaluate@2",
         model: expect.any(String),
         latencyMs: expect.any(Number),
       },
@@ -361,7 +361,7 @@ describe("POST /api/v1/interviews/:id/answers/:answerId/retry-evaluation", () =>
       where: { id: "eval-1" },
       data: expect.objectContaining({
         overallScore: 7,
-        promptVersion: "evaluate@1",
+        promptVersion: "evaluate@2",
       }),
     })
   })

@@ -15,9 +15,56 @@ import {
 } from "../../../../../packages/shared/src/categories.ts"
 import { FAKE_QUESTION_BANK, FAKE_STUDENT_GENERAL_BANK } from "./fake-bank.ts"
 import { analyseCvText } from "./fake-cv.ts"
+import {
+  answerMentionsCv,
+  hasCvFacts,
+  pickCvReference,
+  shouldReferenceCv,
+} from "../cv-context.ts"
+
+function cvQuestionContent(
+  reference: NonNullable<ReturnType<typeof pickCvReference>>,
+): string {
+  if (reference.kind === "project") {
+    const tech =
+      reference.technologies.length > 0
+        ? ` using ${reference.technologies.slice(0, 2).join(" and ")}`
+        : ""
+    return `Your CV lists the project "${reference.label}"${tech}. Walk me through the hardest technical trade-off you made on it and the measurable result.`
+  }
+  if (reference.kind === "experience") {
+    return `At ${reference.label} you worked as ${reference.detail}. Describe the most difficult problem you owned there and how you measured success.`
+  }
+  return `Your CV lists ${reference.label}. Tell me about a real project where you used it and what you delivered.`
+}
 
 const FALLBACK_CATEGORY = "General / Introduction"
 const FALLBACK_QUESTION = "Tell me about yourself."
+
+/**
+ * When a CV is attached, the fake evaluator checks whether the answer mentions
+ * a concrete CV item and adjusts weaknesses/suggestions accordingly.
+ */
+function applyCvFeedback(base: EvaluationDraft, input: EvaluateAnswerInput): EvaluationDraft {
+  const profile = input.cvProfile
+  if (!profile || !hasCvFacts(profile)) return base
+  if (answerMentionsCv(input.answer, profile)) {
+    return {
+      ...base,
+      strengths: ["Uses a concrete example from your CV", ...base.strengths].slice(0, 3),
+      weaknesses: ["Could quantify the outcome with more detail"],
+      suggestions: ["Add a measurable result to the CV example you mentioned"],
+      improvedAnswer:
+        base.improvedAnswer +
+        " Tie the story to a named project and close with a measurable result.",
+    }
+  }
+  return {
+    ...base,
+    weaknesses: ["No concrete example from your CV"],
+    suggestions: ["Name one of your real CV projects or roles and what you achieved"],
+  }
+}
 
 export class FakeProvider implements InterviewAi {
   async generateQuestion(input: GenerateQuestionInput): Promise<QuestionDraft> {
@@ -32,16 +79,25 @@ export class FakeProvider implements InterviewAi {
       input.interviewType === "GENERAL" && input.experienceLevel === "STUDENT"
     const bank = useStudentBank ? FAKE_STUDENT_GENERAL_BANK : FAKE_QUESTION_BANK
 
+    const cvProfile = input.cvProfile ?? null
+    const cvReference = cvProfile ? pickCvReference(cvProfile, input.order) : null
+    const useCvQuestion =
+      cvReference !== null && shouldReferenceCv(input.order)
+
     const isFollowUp =
+      !useCvQuestion &&
       input.allowFollowUp === true &&
       input.order > 1 &&
       input.interviewType === "TECHNICAL" &&
       input.difficulty === "HARD" &&
       (input.followUpsUsed ?? 0) === 0
 
-    const content = isFollowUp
-      ? "Follow-up: you mentioned your approach — what breaks first under load, and how would you detect and mitigate it?"
-      : (bank[category]?.[input.difficulty] ?? FALLBACK_QUESTION)
+    const content =
+      useCvQuestion && cvReference
+        ? cvQuestionContent(cvReference)
+        : isFollowUp
+        ? "Follow-up: you mentioned your approach — what breaks first under load, and how would you detect and mitigate it?"
+        : (bank[category]?.[input.difficulty] ?? FALLBACK_QUESTION)
 
     return {
       content,
@@ -58,7 +114,7 @@ export class FakeProvider implements InterviewAi {
       input.interviewType === "TECHNICAL" && input.difficulty === "HARD"
 
     if (hardTechnical && shallow) {
-      return {
+      const base: EvaluationDraft = {
         overallScore: 3,
         relevance: 4,
         clarity: 5,
@@ -78,9 +134,10 @@ export class FakeProvider implements InterviewAi {
         improvedAnswer:
           "A strong answer names the options, the trade-offs, the failure modes and how you would measure the result.",
       }
+      return applyCvFeedback(base, input)
     }
 
-    return {
+    const base: EvaluationDraft = {
       overallScore: 7,
       relevance: 8,
       clarity: 7,
@@ -94,6 +151,7 @@ export class FakeProvider implements InterviewAi {
       improvedAnswer:
         "I'm a software engineer with three years of experience building web applications. For example, at my last job I built a rate-limiting middleware that reduced API errors by 30%.",
     }
+    return applyCvFeedback(base, input)
   }
 
   async generateSummary(_input: SummaryInput): Promise<InterviewSummary> {

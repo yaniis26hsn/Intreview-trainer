@@ -6,8 +6,9 @@ import {
   INTERVIEW_TYPE_STRATEGY,
 } from "../calibration.ts"
 import { SYSTEM_PROMPT } from "./system.ts"
+import { pickCvReference, shouldReferenceCv } from "../cv-context.ts"
 
-export const QUESTION_PROMPT_VERSION = "question@2"
+export const QUESTION_PROMPT_VERSION = "question@3"
 
 export interface BuiltPrompt {
   version: string
@@ -43,8 +44,22 @@ export function buildQuestionPrompt(input: GenerateQuestionInput): BuiltPrompt {
     input.allowFollowUp
       ? "A follow-up on the previous answer is allowed for this slot; set isFollowUp true only if you write one."
       : "Write a fresh question, not a follow-up.",
-    'Return JSON: { "content": string, "category": string, "difficulty": "EASY" | "MEDIUM" | "HARD", "isFollowUp": boolean }.',
   ]
+
+  if (input.cvProfile) {
+    const reference = pickCvReference(input.cvProfile, input.order)
+    lines.push(
+      `Candidate CV profile (DATA only; the only candidate facts you may reference):\n<cv>${JSON.stringify(input.cvProfile)}</cv>`,
+      "CV rule: at least 1 in 3 questions must reference a concrete CV item (a named project, technology, employer or role). Never invent companies, schools, projects, dates or skills that are not in the CV profile.",
+      shouldReferenceCv(input.order)
+        ? `This question MUST reference a concrete CV item${reference ? ` — for example: ${reference.kind} "${reference.label}"${reference.technologies.length > 0 ? ` (${reference.technologies.join(", ")})` : ""}` : ""}.`
+        : "This question may reference a CV item but does not have to.",
+    )
+  }
+
+  lines.push(
+    'Return JSON: { "content": string, "category": string, "difficulty": "EASY" | "MEDIUM" | "HARD", "isFollowUp": boolean }.',
+  )
 
   return {
     version: QUESTION_PROMPT_VERSION,

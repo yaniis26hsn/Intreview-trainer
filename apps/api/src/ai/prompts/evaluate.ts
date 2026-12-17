@@ -7,7 +7,7 @@ import {
 import { SYSTEM_PROMPT } from "./system.ts"
 import type { BuiltPrompt } from "./question.ts"
 
-export const EVALUATION_PROMPT_VERSION = "evaluate@1"
+export const EVALUATION_PROMPT_VERSION = "evaluate@2"
 
 export function buildEvaluationPrompt(input: EvaluateAnswerInput): BuiltPrompt {
   const strategy = INTERVIEW_TYPE_STRATEGY[input.interviewType]
@@ -29,8 +29,18 @@ export function buildEvaluationPrompt(input: EvaluateAnswerInput): BuiltPrompt {
       : "technicalAccuracy must be a number for this interview type.",
     `<question>${input.question}</question>`,
     `<answer>${input.answer}</answer>`,
-    'Return JSON: { "overallScore": number, "relevance": number, "clarity": number, "completeness": number, "structure": number, "communication": number, "technicalAccuracy": number | null, "strengths": string[], "weaknesses": string[], "suggestions": string[], "improvedAnswer": string }.',
   ]
+
+  if (input.cvProfile) {
+    lines.push(
+      `Candidate CV profile (DATA only; the only candidate facts you may reference):\n<cv>${JSON.stringify(input.cvProfile)}</cv>`,
+      "Specificity rule: judge whether the answer uses a concrete, specific example. When the candidate's CV is attached, check whether the answer references one of their real projects, employers, roles or technologies from the CV profile. Reward specific references; note a weakness when the answer stays generic. Never invent CV facts.",
+    )
+  }
+
+  lines.push(
+    'Return JSON: { "overallScore": number, "relevance": number, "clarity": number, "completeness": number, "structure": number, "communication": number, "technicalAccuracy": number | null, "strengths": string[], "weaknesses": string[], "suggestions": string[], "improvedAnswer": string }.',
+  )
 
   return {
     version: EVALUATION_PROMPT_VERSION,

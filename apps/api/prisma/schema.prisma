@@ -102,6 +102,9 @@ model Interview {
   providerConfigId String?
   providerLabel   String?
   model           String?
+  cvFileId        String?
+  /// Snapshot of the extracted CV profile used for this interview's questions and evaluation.
+  cvProfile       Json?
   isDemo          Boolean           @default(false)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @default(now())
@@ -109,6 +112,7 @@ model Interview {
 
   user           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
   providerConfig ProviderConfig? @relation(fields: [providerConfigId], references: [id], onDelete: SetNull)
+  cvFile         CvFile?         @relation(fields: [cvFileId], references: [id], onDelete: SetNull)
   questions      Question[]
 
   @@index([userId, createdAt(sort: Desc)])
@@ -180,7 +184,8 @@ model CvFile {
   extracted Json?
   createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviews Interview[]
 
   @@index([userId, createdAt(sort: Desc)])
 }

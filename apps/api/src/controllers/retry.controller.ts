@@ -5,6 +5,12 @@ import { resolveProvider } from "../ai/resolve.ts"
 import { toDifficulty, toInterviewType, weightsFor } from "../ai/calibration.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
+import { cvProfileSchema, type CvProfile } from "../../../../packages/shared/src/schemas/cv.schema.ts"
+
+function readCvProfile(value: unknown): CvProfile | null {
+  const parsed = cvProfileSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
 
 type AnswerWithEvaluation = {
   id: string
@@ -50,8 +56,22 @@ export const retryEvaluationController = {
         id: interviewIdStr,
         ...(userId ? { userId } : { guestToken }),
       },
-      select: { id: true, jobTitle: true, interviewType: true, difficulty: true, providerConfigId: true },
-    }) as { id: string; jobTitle: string; interviewType: string; difficulty: string; providerConfigId: string | null } | null
+      select: {
+        id: true,
+        jobTitle: true,
+        interviewType: true,
+        difficulty: true,
+        providerConfigId: true,
+        cvProfile: true,
+      },
+    }) as {
+      id: string
+      jobTitle: string
+      interviewType: string
+      difficulty: string
+      providerConfigId: string | null
+      cvProfile?: unknown
+    } | null
 
     if (!interview) {
       throw new AppError("NOT_FOUND", "Interview not found", 404)
@@ -89,6 +109,7 @@ export const retryEvaluationController = {
     const { provider } = resolution
     const interviewType = toInterviewType(interview.interviewType)
     const difficulty = toDifficulty(interview.difficulty)
+    const cvProfile = readCvProfile(interview.cvProfile)
 
     // Re-evaluate
     const startTime = Date.now()
@@ -98,6 +119,7 @@ export const retryEvaluationController = {
       difficulty,
       question: answer.question.content,
       answer: answer.content,
+      cvProfile,
     })
     const latencyMs = Date.now() - startTime
 
@@ -124,7 +146,7 @@ export const retryEvaluationController = {
           weaknesses: evaluation.weaknesses,
           suggestions: evaluation.suggestions,
           improvedAnswer: evaluation.improvedAnswer,
-          promptVersion: "evaluate@1",
+          promptVersion: "evaluate@2",
           model: provider.constructor.name,
           latencyMs,
         },
@@ -144,7 +166,7 @@ export const retryEvaluationController = {
           weaknesses: evaluation.weaknesses,
           suggestions: evaluation.suggestions,
           improvedAnswer: evaluation.improvedAnswer,
-          promptVersion: "evaluate@1",
+          promptVersion: "evaluate@2",
           model: provider.constructor.name,
           latencyMs,
         },

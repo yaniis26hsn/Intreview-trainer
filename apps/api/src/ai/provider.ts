@@ -17,6 +17,8 @@ export interface GenerateQuestionInput {
   allowFollowUp?: boolean
   /** Number of follow-ups already asked in this interview. */
   followUpsUsed?: number
+  /** Extracted CV profile when the interview is linked to a CV. */
+  cvProfile?: CvProfile | null
 }
 
 export interface EvaluateAnswerInput {
@@ -25,6 +27,8 @@ export interface EvaluateAnswerInput {
   difficulty: DifficultyValue
   question: string
   answer: string
+  /** Extracted CV profile when the interview is linked to a CV. */
+  cvProfile?: CvProfile | null
 }
 
 export interface SummaryInput {

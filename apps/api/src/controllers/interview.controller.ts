@@ -9,6 +9,8 @@ import { env } from "../config/env.ts"
 import { usageService } from "../services/usage.service.ts"
 import { resolveProvider } from "../ai/resolve.ts"
 import { sanitizeCategory, toInterviewType } from "../ai/calibration.ts"
+import { cvService } from "../services/cv.service.ts"
+import type { CvProfile } from "../ai/provider.ts"
 
 export const interviewController = {
   async create(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
@@ -17,13 +19,23 @@ export const interviewController = {
       throw new AppError("VALIDATION_ERROR", "Invalid input", 400, parsed.error.flatten().fieldErrors)
     }
 
-    const { jobTitle, experienceLevel, interviewType, difficulty, questionCount } = parsed.data
+    const { jobTitle, experienceLevel, interviewType, difficulty, questionCount, cvId } =
+      parsed.data
 
     const userId = req.user?.sub
     const guestToken = userId ? undefined : (req.cookies.guest as string | undefined) ?? randomUUID()
 
     if (!userId && !guestToken) {
       throw new AppError("UNAUTHORIZED", "Authentication required", 401)
+    }
+
+    // CVs belong to accounts; guests cannot attach one.
+    let cvProfile: CvProfile | null = null
+    if (cvId) {
+      if (!userId) {
+        throw new AppError("UNAUTHORIZED", "Sign in to use a CV for an interview.", 401)
+      }
+      cvProfile = await cvService.getOwnedParsedProfile(userId, cvId)
     }
 
     // Demo mode limits
@@ -79,6 +91,7 @@ export const interviewController = {
       previousQuestions: [],
       allowFollowUp: false,
       followUpsUsed: 0,
+      cvProfile,
     })
     const firstCategory = sanitizeCategory(
       toInterviewType(interviewType),
@@ -106,6 +119,7 @@ export const interviewController = {
         status: "IN_PROGRESS",
         updatedAt: new Date(),
         isDemo: env.DEMO_ENABLED,
+        ...(cvId ? { cvFileId: cvId, cvProfile: cvProfile as never } : {}),
       },
     })
 

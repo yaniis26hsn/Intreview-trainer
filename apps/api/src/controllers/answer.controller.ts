@@ -14,6 +14,12 @@ import {
 import { processEvaluation } from "../services/evaluation.service.ts"
 import { usageService } from "../services/usage.service.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
+import { cvProfileSchema, type CvProfile } from "../../../../packages/shared/src/schemas/cv.schema.ts"
+
+function readCvProfile(value: unknown): CvProfile | null {
+  const parsed = cvProfileSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
 
 type InterviewWithQuestions = {
   id: string
@@ -28,6 +34,7 @@ type InterviewWithQuestions = {
   providerConfigId: string | null
   providerLabel: string | null
   model: string | null
+  cvProfile?: unknown
   questions: Array<{
     id: string
     content: string
@@ -102,6 +109,7 @@ export const answerController = {
     const { provider } = resolution
     const interviewType = toInterviewType(interview.interviewType)
     const difficulty = toDifficulty(interview.difficulty)
+    const cvProfile = readCvProfile(interview.cvProfile)
 
     // Evaluate the answer
     const startTime = Date.now()
@@ -111,6 +119,7 @@ export const answerController = {
       difficulty,
       question: question.content,
       answer: content,
+      cvProfile,
     })
     const latencyMs = Date.now() - startTime
 
@@ -148,7 +157,7 @@ export const answerController = {
         weaknesses: evaluation.weaknesses,
         suggestions: evaluation.suggestions,
         improvedAnswer: evaluation.improvedAnswer,
-        promptVersion: "evaluate@1",
+        promptVersion: "evaluate@2",
         model: provider.constructor.name,
         latencyMs,
       },
@@ -180,6 +189,7 @@ export const answerController = {
         previousQuestions: interview.questions.map(q => q.content),
         allowFollowUp,
         followUpsUsed,
+        cvProfile,
       })
 
       // Record usage event for question generation
