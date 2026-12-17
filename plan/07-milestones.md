@@ -46,7 +46,14 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M6-P2 | Backend: cvId on interview creation, CV-grounded question and evaluation prompts | - | - | M6-P1 | Complete |
 |   M6-P3 | Frontend: CV page (dropzone, profile chips, delete) + CV selector in setup wizard | - | - | M6-P2 | Complete |
 |   M6-P4 | Fixtures + grounding review doc, upload rate limit, docs/decision log | - | - | M6-P3 | Complete |
-| M7 | Advanced Evaluation (quality track) | V0.7 | 1–1.5 wk | M6 |
+| M7 | Advanced Evaluation (quality track) | V0.7 | 1–1.5 wk | M6 | ✅ Complete |
+|   M7-P1 | Backend: `evaluate@3` rubric, derived signals, justifications + schema fields | — | — | M6 | ✅ Complete |
+|   M7-P2 | Golden set (40 cases) + `pnpm eval` runner (MAE, band confusion, baseline diff) | — | — | M7-P1 | ✅ Complete |
+|   M7-P3 | Stability (10×3) + prompt-injection harness, quality review doc | — | — | M7-P2 | ✅ Complete |
+|   M7-P4 | Recurring weakness near-duplicate clustering + documented expected output | — | — | M7-P3 | ✅ Complete |
+|   M7-P5 | Frontend: "Why this score?" per-criterion justifications in panel + report | — | — | M7-P4 | ✅ Complete |
+|   M7-P6 | Streamed evaluation (`?stream=1` SSE), non-streaming fallback, dropped-stream retry | — | — | M7-P5 | ✅ Complete |
+|   M7-P7 | Docs, decision log (E-24..E-28) | — | — | M7-P6 | ✅ Complete |
 | M8 | Voice Interviews | V0.8 | 1.5–2 wk | M7 |
 | M9 | Personalised Training | V0.9 | 1 wk | M8 |
 | M10 | Hardening & Release | V1.0 | 1–1.5 wk | M9 |
@@ -326,7 +333,7 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 
 ---
 
-### M7 - V0.7 Advanced Evaluation (quality track) ⬜
+### M7 - V0.7 Advanced Evaluation (quality track) ✅
 
 **Reframed (`D-08`).** The README lists this as a feature drop ("evaluates STAR, conciseness, repetition…"). As a senior I'll say it plainly: those are **prompt refinements plus a measurement harness**. Without the harness we can't tell whether v2 is better than v1, and we'd be shipping vibes. So M7 delivers *both* the deeper rubric **and** the ability to prove it improved.
 
@@ -334,14 +341,14 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 
 - Golden set: ~40 cases across 4 bands (strong / mediocre / weak / pathological), with human reference scores per criterion, in `apps/api/evals/golden/`
 - Eval runner (`pnpm eval`): prints MAE per criterion, band confusion (strong answers landing ≤6), and a diff vs the previous prompt version
-- Prompt `evaluate@2`: explicit STAR detection (Situation/Task/Action/Result coverage), conciseness (filler ratio), measurable-results detection, repetition, specificity
+- Prompt `evaluate@3` (plan originally said `evaluate@2`, already used by M6; bumped and logged as `E-24`): explicit STAR detection (Situation/Task/Action/Result coverage), conciseness (filler ratio), measurable-results detection, repetition, specificity
 - New derived signals stored but **not** shown as 6 new bars (avoid dashboard noise): `star: {s,t,a,r}`, `hasMeasurableResult`, `repetitionScore`
 - Score stability: same answer evaluated 3× must land within ±0.5 on overall (measured, not assumed)
 - Prompt-injection test cases in the golden set (instructions embedded in the answer must not change the schema/output)
 
 **In scope — product surface**
 
-- Recurring weaknesses across interviews (M5 groups exact strings; M7 clusters near-duplicates with a small embedding pass, cached)
+- Recurring weaknesses across interviews (M5 groups exact strings; M7 clusters near-duplicates deterministically with a cached local similarity pass — no new modules installed, `E-25`)
 - "Why this score?" explainer: the criteria card gains a one-line justification each (from a new `justifications` field)
 - Streaming evaluation (`?stream=1`): answer text streams, then the panel fills in; falls back to non-streaming if unsupported
 
@@ -358,6 +365,8 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 7. A prompt-only change cannot merge without an eval run attached to the PR (checked by review, not CI).
 
 **Demo:** run `pnpm eval` live against two prompt versions and show the MAE improvement; then show a STAR-structured vs unstructured answer to the same question and the different breakdowns.
+
+**Status (2026-12-17):** complete. AC1/AC2/AC4 are covered by `pnpm eval` and `tests/m7-p2.test.ts` (40-case golden set, overall MAE 0.61 vs ≤ 1.0 target, no strong ≤ 6, no weak ≥ 8, 3 injection cases max 4.5); AC3/AC4 by `evals/stability.ts` + `tests/m7-p3.test.ts` (10 answers × 3 runs, max spread 0.00 on the deterministic fake provider); AC5 by `tests/m7-p6.test.ts` (first `ack` event < 1.5 s with a delayed provider; dropped stream leaves the answer saved) and `m7-streaming.test.tsx` (panel fills as events arrive, JSON/non-streaming fallback, retry); AC6 by `evals/weakness-clustering.md` + `tests/m7-p4.test.ts`; AC7 is the review-gated rule documented in `evals/m7-quality-review.md`. See `evals/m7-quality-review.md`. Real-provider calibration/stability re-runs remain blocked until provider adapters are wired (only the deterministic fake provider exists offline). Decisions `E-24`..`E-28`.
 
 ---
 

@@ -197,7 +197,15 @@ Full state for resume/report:
     "strengths": ["Clear trade-off discussion", "Named a concrete tool"],
     "weaknesses": ["No failure mode analysis"],
     "suggestions": ["Mention what happens when the Redis node dies"],
-    "improvedAnswer": "..."
+    "improvedAnswer": "...",
+    "justifications": {
+      "relevance": "Directly addresses the question.",
+      "clarity": "Clear and easy to follow.",
+      "completeness": "Covers the full answer with a result.",
+      "structure": "Clear situation, task, action and result.",
+      "communication": "Professional and concise.",
+      "technicalAccuracy": "Accurate and quantified."
+    }
   },
   "nextQuestion": { "id": "...", "order": 2, "content": "...", "category": "...", "difficulty": "HARD", "isFollowUp": false },
   "interviewStatus": "IN_PROGRESS",
@@ -217,15 +225,14 @@ Validation:
 **Streaming variant:** `POST /interviews/:id/answers?stream=1` with `Accept: text/event-stream` emits:
 
 ```
-event: ack        data: {"answerId":"..."}
-event: token      data: {"text":"Clear"}
-event: evaluation data: {...full evaluation object...}
-event: next       data: {...nextQuestion...}
-event: done       data: {"interviewStatus":"IN_PROGRESS"}
-event: error      data: {"code":"AI_UNAVAILABLE","retryable":true}
+event: ack        data: {"answer":{"id":"...","questionId":"...","content":"...","createdAt":"..."},"progress":{"answered":1,"total":5}}
+event: evaluation data: {"evaluation":{...full evaluation object (incl. justifications)...}}
+event: next       data: {"nextQuestion":{...}|null,"interviewStatus":"IN_PROGRESS","progress":{"answered":1,"total":5}}
+event: done       data: {"answer":{...},"evaluation":{...},"nextQuestion":{...}|null,"interviewStatus":"IN_PROGRESS","progress":{...}}
+event: error      data: {"code":"EVALUATION_FAILED","message":"...","retryable":true,"answerId":"..."}
 ```
 
-The answer row is persisted *before* streaming starts, so a dropped connection never loses the answer; evaluation is written at `done`. (M2 ships the non-streaming version; streaming is a M2-stretch / M7 task.)
+The answer row is persisted *before* streaming starts and the `ack` event is emitted immediately, so a dropped connection never loses the answer and the client gets a first event right away. The provider interface returns the full evaluation object (no token-level provider streaming), so M7 ships event-level updates (`ack` → `evaluation` → `next` → `done`) rather than partial `token` events (`E-28`). While streaming, the evaluation row is persisted before the `evaluation` event; on `EVALUATION_FAILED` the answer stays saved and the client retries via `POST /interviews/:id/answers/:answerId/retry-evaluation`. If the server answers with plain JSON (streaming unsupported) or the streaming request fails, the client applies the JSON payload or falls back to the non-streaming endpoint. (M2 shipped the non-streaming version; streaming landed in M7.)
 
 ### `POST /interviews/:id/complete`
 Requires every question answered. Generates the summary. `200` → `{ interview: {...with summary} }`. Idempotent: calling twice returns the stored summary.
@@ -257,7 +264,7 @@ Re-runs evaluation for one answer (used when the first call failed or scored abs
 }
 ```
 
-`409 CONFLICT` if the interview isn't completed.
+`409 CONFLICT` if the interview isn't completed. Each question's `evaluation` also includes `justifications` (`E-24`) for the "Why this score?" explainer.
 
 ### `GET /stats` (`D-09`)
 
@@ -274,7 +281,7 @@ Query: `?range=30d|90d|all` (default `all`; invalid value → `400 VALIDATION_ER
 }
 ```
 
-All blocks are computed on demand from `Interview` + `Evaluation` rows, scoped to the caller and the selected range. `commonWeaknesses` is computed by normalising the `weaknesses[]` arrays (lowercase, trim, collapse whitespace, strip trailing punctuation, group exact matches; top 5 with counts). Initially exact-string grouping; M7 upgrades to embedding clustering if needed. See `E-17` (category mapping, recent interviews, progression fields).
+All blocks are computed on demand from `Interview` + `Evaluation` rows, scoped to the caller and the selected range. `commonWeaknesses` is computed by normalising the `weaknesses[]` arrays (lowercase, trim, collapse whitespace, strip trailing punctuation) and, since M7, greedily clustering **near-duplicates** with a deterministic local similarity score (token Jaccard/containment after stopword removal + light stemming, or compact Levenshtein ratio; threshold 0.6), cached in memory in the API process (`E-25`). The first-seen label is the cluster representative; top 5 with counts. Documented expected output on the seed dataset: `apps/api/evals/weakness-clustering.md`. See `E-17` (category mapping, recent interviews, progression fields).
 
 ## 5. CV
 

@@ -62,7 +62,7 @@
 | M4 — V0.4 Types & Difficulty | ✅ | enum exists from M1; M4 = full catalog + calibration (D-03) |
 | M5 — V0.5 Progress Dashboard | ✅ | computed stats, no `Progress` table (D-05) |
 | M6 – V0.6 CV-Based Interviews | ✅ | PDF upload/profile/delete, CV-grounded questions & evaluation, CV page + wizard selector (E-19..E-21) |
-| M7 — V0.7 Advanced Evaluation | ⬜ | reframed as a quality track (D-08) |
+| M7 — V0.7 Advanced Evaluation | ✅ | quality track (D-08): `evaluate@3` rubric, golden-set `pnpm eval`, stability/injection harness, weakness clustering, "Why this score?", streaming (E-24..E-28) |
 | M8 — V0.8 Voice Interviews | ⬜ | provider decision pending (Q-03) |
 | M9 — V0.9 Personalized Training | ⬜ | |
 | M10 — V1.0 Hardening & Release | ⬜ | |

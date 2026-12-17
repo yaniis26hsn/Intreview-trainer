@@ -1,6 +1,6 @@
 # M6 CV Grounding Review
 
-**Prompt versions:** `cv@1`, `question@3`, `evaluate@2`
+**Prompt versions:** `cv@1`, `question@3`, `evaluate@2` (now `evaluate@3` since M7 — `E-24`)
 **Provider:** deterministic fake provider (offline, reproducible)
 **Fixtures:** `tests/helpers/cv-fixtures.ts` — three 2-page text PDFs generated in-memory (`alex`, `priya`, `tom`) and extracted through the real `pdf.service` (`pdf-parse`).
 **Reproduce:** `pnpm --filter api exec tsx evals/cv-grounding.ts`

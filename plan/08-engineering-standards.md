@@ -108,7 +108,7 @@ Fail CI on: type errors, lint errors, coverage drop below thresholds, bundle reg
 | Hooks | `useX` | `useSubmitAnswer` |
 | Zod schemas | camelCase + `Schema` | `createInterviewSchema` |
 | Env vars | SCREAMING_SNAKE | `AI_MAX_RETRIES` |
-| Prompt versions | `task@n` | `evaluate@2` |
+| Prompt versions | `task@n` | `evaluate@3` |
 
 ## 8. Error handling rules
 

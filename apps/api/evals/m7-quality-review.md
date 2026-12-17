@@ -86,6 +86,16 @@ Result: PASS
 
 The fake provider is deterministic, so spread is 0 by construction; the harness measures real repeat runs (10 answers × 3) and the same script is the measurement tool for a real provider (temperature/seed noise will show there). The threshold is `maxSpread <= 0.5`.
 
+## Streaming (AC5)
+
+- Backend: `POST /interviews/:id/answers?stream=1` persists the answer, emits `ack` immediately, then `evaluation` / `next` / `done` (or `error` with `answerId`). `tests/m7-p6.test.ts` uses a delayed provider (300 ms) to assert the first `ack` event arrives before the evaluation and in < 1.5 s (AC5 on the offline fake provider; observed locally in a few ms).
+- Frontend: `src/lib/streaming.ts` parses SSE incrementally; `InterviewRoom` shows "Answer saved. Evaluating…" on `ack` and fills the evaluation panel on `evaluation`. Plain JSON responses and failed stream requests fall back to the non-streaming POST; a dropped stream or `EVALUATION_FAILED` event keeps the saved answer id and shows a "Retry evaluation" action calling `POST /interviews/:id/answers/:answerId/retry-evaluation` (also fixes the earlier retry URL that used the question id). Covered by `m7-streaming.test.tsx` and `streaming.test.ts`.
+- Deviation: the provider interface returns the full evaluation object (no token-level provider streaming), so the stream carries event-level updates (`ack`, `evaluation`, …) rather than partial `token` events (`E-28`).
+
+## Recurring weaknesses clustering (AC6)
+
+Deterministic local near-duplicate clustering (no embedding module installed, `E-25`); implementation and documented expected output on the seeded dataset are in `evals/weakness-clustering.md` and asserted by `tests/m7-p4.test.ts`.
+
 ## Prompt-change review rule (AC7)
 
 A prompt-only change (for example editing `src/ai/prompts/evaluate.ts`) must not merge without an attached eval run, checked by review, not CI. Reviewers ask for the `pnpm eval` output (per-criterion MAE, band summary, diff vs previous prompt version) and, when the rubric/version changes, an incremented `EVALUATION_PROMPT_VERSION`. The runner's committed baseline and golden set make the comparison reproducible; `m7-p2.test.ts` guards the golden set shape and acceptance thresholds in CI.

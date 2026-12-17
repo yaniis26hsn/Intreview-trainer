@@ -124,6 +124,8 @@ model Evaluation {
   weaknesses        String[]
   suggestions       String[]
   improvedAnswer    String   @db.Text
+  justifications    Json?    // M7 (E-24): per-criterion one-line "why this score" from evaluate@3
+  signals           Json?    // M7 (E-24): derived { star: {s,t,a,r}, hasMeasurableResult, repetitionScore, fillerRatio, specificityScore }
   promptVersion     String   // e.g. "evaluate@3"
   model             String
   tokensIn          Int?
