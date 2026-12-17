@@ -4,6 +4,15 @@ import type {
   ExperienceLevelValue,
   InterviewTypeValue,
 } from "../../../../packages/shared/src/categories.ts"
+import { Difficulty, InterviewType } from "../../../../packages/shared/src/enums.ts"
+
+export function toInterviewType(value: string): InterviewTypeValue {
+  return value in InterviewType ? (value as InterviewTypeValue) : "GENERAL"
+}
+
+export function toDifficulty(value: string): DifficultyValue {
+  return value in Difficulty ? (value as DifficultyValue) : "MEDIUM"
+}
 
 export type CriterionKey =
   | "relevance"

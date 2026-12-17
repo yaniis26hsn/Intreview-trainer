@@ -2,6 +2,7 @@ import { Response, NextFunction } from "express"
 import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { resolveProvider } from "../ai/resolve.ts"
+import { toDifficulty, toInterviewType, weightsFor } from "../ai/calibration.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 
@@ -86,22 +87,25 @@ export const retryEvaluationController = {
     }
 
     const { provider } = resolution
+    const interviewType = toInterviewType(interview.interviewType)
+    const difficulty = toDifficulty(interview.difficulty)
 
     // Re-evaluate
     const startTime = Date.now()
     const rawEvaluation = await provider.evaluateAnswer({
       jobTitle: interview.jobTitle,
-      interviewType: interview.interviewType as any,
-      difficulty: interview.difficulty as any,
+      interviewType,
+      difficulty,
       question: answer.question.content,
       answer: answer.content,
     })
     const latencyMs = Date.now() - startTime
 
     // Post-process
-    const isHROrBehavioral = interview.interviewType === "HR" || interview.interviewType === "BEHAVIORAL"
+    const isHROrBehavioral = interviewType === "HR" || interviewType === "BEHAVIORAL"
     const evaluation = processEvaluation(rawEvaluation, {
       includeTechnicalAccuracy: !isHROrBehavioral,
+      weights: weightsFor(interviewType, difficulty),
     })
 
     // Update or create evaluation

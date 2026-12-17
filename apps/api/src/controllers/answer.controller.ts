@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { submitAnswerSchema } from "../schemas/answer.schema.ts"
 import { resolveProvider } from "../ai/resolve.ts"
+import { toDifficulty, toInterviewType, weightsFor } from "../ai/calibration.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
 import { usageService } from "../services/usage.service.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
@@ -86,13 +87,15 @@ export const answerController = {
     }
 
     const { provider } = resolution
+    const interviewType = toInterviewType(interview.interviewType)
+    const difficulty = toDifficulty(interview.difficulty)
 
     // Evaluate the answer
     const startTime = Date.now()
     const rawEvaluation = await provider.evaluateAnswer({
       jobTitle: interview.jobTitle,
-      interviewType: interview.interviewType as any,
-      difficulty: interview.difficulty as any,
+      interviewType,
+      difficulty,
       question: question.content,
       answer: content,
     })
@@ -111,9 +114,10 @@ export const answerController = {
     })
 
     // Post-process: recompute scores, pair weaknesses↔suggestions, clamp lengths
-    const isHROrBehavioral = interview.interviewType === "HR" || interview.interviewType === "BEHAVIORAL"
+    const isHROrBehavioral = interviewType === "HR" || interviewType === "BEHAVIORAL"
     const evaluation = processEvaluation(rawEvaluation, {
       includeTechnicalAccuracy: !isHROrBehavioral,
+      weights: weightsFor(interviewType, difficulty),
     })
 
     // Persist evaluation
@@ -147,9 +151,9 @@ export const answerController = {
       const nextOrder = answeredCount + 1
       const nextQ = await provider.generateQuestion({
         jobTitle: interview.jobTitle,
-        experienceLevel: interview.experienceLevel as any,
-        interviewType: interview.interviewType as any,
-        difficulty: interview.difficulty as any,
+        experienceLevel: interview.experienceLevel as "STUDENT" | "JUNIOR" | "MID" | "SENIOR" | "LEAD",
+        interviewType,
+        difficulty,
         order: nextOrder,
         total: interview.questionCount,
         askedCategories: interview.questions.map(q => q.category),

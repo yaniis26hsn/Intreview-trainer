@@ -1,4 +1,5 @@
 import { z } from "zod"
+import type { CriterionKey, CriterionWeights } from "../ai/calibration.ts"
 
 const EvaluationDraftSchema = z.object({
   overallScore: z.number().min(0).max(10),
@@ -47,7 +48,13 @@ export interface ProcessedEvaluation {
  */
 export function processEvaluation(
   raw: RawEvaluation,
-  { includeTechnicalAccuracy = true }: { includeTechnicalAccuracy?: boolean } = {},
+  {
+    includeTechnicalAccuracy = true,
+    weights,
+  }: {
+    includeTechnicalAccuracy?: boolean
+    weights?: Partial<CriterionWeights>
+  } = {},
 ): ProcessedEvaluation {
   const relevance = typeof raw.relevance === "number" ? raw.relevance : 5
   const clarity = typeof raw.clarity === "number" ? raw.clarity : 5
@@ -61,13 +68,27 @@ export function processEvaluation(
       typeof raw.technicalAccuracy === "number" ? raw.technicalAccuracy : null
   }
 
-  // Compute weighted mean of present criteria (excluding null technicalAccuracy)
-  const criteriaValues: number[] = [relevance, clarity, completeness, structure, communication]
+  // Compute weighted mean of present criteria (excluding null technicalAccuracy).
+  // Without explicit weights this is a plain mean (backwards compatible).
+  const criteriaEntries: Array<[CriterionKey, number]> = [
+    ["relevance", relevance],
+    ["clarity", clarity],
+    ["completeness", completeness],
+    ["structure", structure],
+    ["communication", communication],
+  ]
   if (technicalAccuracy !== null) {
-    criteriaValues.push(technicalAccuracy)
+    criteriaEntries.push(["technicalAccuracy", technicalAccuracy])
   }
-  const overallScore =
-    criteriaValues.reduce((sum, v) => sum + v, 0) / criteriaValues.length
+
+  let weightedSum = 0
+  let weightTotal = 0
+  for (const [key, value] of criteriaEntries) {
+    const weight = weights?.[key] ?? 1
+    weightedSum += value * weight
+    weightTotal += weight
+  }
+  const overallScore = weightTotal > 0 ? weightedSum / weightTotal : 0
 
   // Pair weaknesses with suggestions
   const weaknesses = (raw.weaknesses ?? []).slice(0, 3)
