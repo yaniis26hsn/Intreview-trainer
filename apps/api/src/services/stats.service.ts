@@ -69,33 +69,221 @@ export function normalizeWeakness(label: string): string {
   return label.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,!?;:]+$/g, "").trim()
 }
 
+const WEAKNESS_STOPWORDS = new Set([
+  "no",
+  "not",
+  "the",
+  "a",
+  "an",
+  "of",
+  "to",
+  "in",
+  "and",
+  "or",
+  "with",
+  "for",
+  "without",
+  "does",
+  "doesn",
+  "don",
+  "is",
+  "are",
+  "was",
+  "were",
+  "lacks",
+  "lack",
+  "lacking",
+  "missing",
+  "misses",
+  "more",
+  "much",
+  "too",
+  "very",
+  "your",
+  "you",
+  "their",
+  "its",
+  "it",
+  "be",
+  "been",
+  "has",
+  "have",
+  "had",
+  "that",
+  "this",
+  "can",
+  "could",
+  "should",
+  "would",
+  "need",
+  "needs",
+  "needed",
+  "use",
+  "uses",
+  "using",
+  "include",
+  "includes",
+  "including",
+  "answer",
+  "answers",
+  "response",
+])
+
+function stemWeaknessToken(token: string): string {
+  if (token.length > 4 && token.endsWith("ing")) return token.slice(0, -3)
+  if (token.length > 4 && token.endsWith("ed")) return token.slice(0, -2)
+  if (token.length > 3 && token.endsWith("s") && !token.endsWith("ss")) return token.slice(0, -1)
+  return token
+}
+
+const WEAKNESS_TOKEN_ALIASES: Record<string, string> = {
+  outcome: "result",
+  impact: "result",
+  illustration: "example",
+  illustrations: "example",
+}
+
+function weaknessTokens(normalized: string): Set<string> {
+  const prepared = normalized.replace(/trade[\s-]?offs?/g, "tradeoff")
+  const tokens = prepared.match(/[a-z0-9]+/g) ?? []
+  return new Set(
+    tokens
+      .filter((token) => token.length > 1 && !WEAKNESS_STOPWORDS.has(token))
+      .map(stemWeaknessToken)
+      .map((token) => WEAKNESS_TOKEN_ALIASES[token] ?? token),
+  )
+}
+
+function compactWeakness(normalized: string): string {
+  return normalized.replace(/[^a-z0-9]/g, "")
+}
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0
+  if (a.length === 0) return b.length
+  if (b.length === 0) return a.length
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i]
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      current[j] = Math.min(
+        (current[j - 1] ?? 0) + 1,
+        (previous[j] ?? 0) + 1,
+        (previous[j - 1] ?? 0) + cost,
+      )
+    }
+    previous = current
+  }
+  return previous[b.length] ?? 0
+}
+
 /**
- * Groups exact matches after normalisation, keeps the first-seen label for
- * display, and returns the top `limit` weaknesses by count (ties sorted by
- * label for deterministic output).
+ * Deterministic similarity between two weakness labels in [0, 1]. Combines
+ * token overlap (after stopword removal and light stemming) with a compact
+ * edit-distance ratio. Used instead of embeddings because no module installs
+ * are allowed (decision E-25).
+ */
+export function weaknessSimilarity(a: string, b: string): number {
+  const normA = normalizeWeakness(a)
+  const normB = normalizeWeakness(b)
+  if (!normA || !normB) return 0
+  if (normA === normB) return 1
+
+  const setA = weaknessTokens(normA)
+  const setB = weaknessTokens(normB)
+  let tokenSim = 0
+  if (setA.size > 0 && setB.size > 0) {
+    let intersection = 0
+    for (const token of setA) {
+      if (setB.has(token)) intersection += 1
+    }
+    const union = setA.size + setB.size - intersection
+    const jaccard = union > 0 ? intersection / union : 0
+    const containment = intersection / Math.min(setA.size, setB.size)
+    tokenSim = Math.max(jaccard, containment * 0.85)
+  }
+
+  const compactA = compactWeakness(normA)
+  const compactB = compactWeakness(normB)
+  const maxLength = Math.max(compactA.length, compactB.length)
+  const editSim =
+    maxLength > 0 ? 1 - levenshtein(compactA, compactB) / maxLength : 0
+  return Math.max(tokenSim, editSim)
+}
+
+/** Labels at or above this similarity are merged into the same cluster. */
+export const WEAKNESS_SIMILARITY_THRESHOLD = 0.6
+
+const weaknessClusterCache = new Map<string, CommonWeakness[]>()
+const WEAKNESS_CACHE_MAX = 100
+
+/** Clears the in-memory weakness-cluster cache (used between tests). */
+export function clearWeaknessClusterCache(): void {
+  weaknessClusterCache.clear()
+}
+
+function weaknessCacheKey(
+  evaluations: Array<{ weaknesses: readonly string[] }>,
+  limit: number,
+): string {
+  const parts: string[] = []
+  for (const evaluation of evaluations) {
+    for (const raw of evaluation.weaknesses) {
+      const normalized = normalizeWeakness(raw)
+      if (normalized) parts.push(normalized)
+    }
+  }
+  return `${limit}\u0002${parts.join("\u0001")}`
+}
+
+/**
+ * Clusters near-duplicate weaknesses (e.g. "No measurable results" and
+ * "Lacks measurable result") deterministically, keeps the first-seen label for
+ * display, and returns the top `limit` clusters by count (ties sorted by label).
+ * Results are cached in memory by the exact input list.
  */
 export function aggregateWeaknesses(
   evaluations: Array<{ weaknesses: readonly string[] }>,
   limit = 5,
 ): CommonWeakness[] {
-  const groups = new Map<string, { label: string; count: number }>()
+  const cacheKey = weaknessCacheKey(evaluations, limit)
+  const cached = weaknessClusterCache.get(cacheKey)
+  if (cached) return cached.map((entry) => ({ ...entry }))
+
+  const clusters: Array<{
+    label: string
+    norm: string
+    count: number
+  }> = []
 
   for (const evaluation of evaluations) {
     for (const raw of evaluation.weaknesses) {
-      const key = normalizeWeakness(raw)
-      if (!key) continue
-      const existing = groups.get(key)
-      if (existing) {
-        existing.count += 1
+      const norm = normalizeWeakness(raw)
+      if (!norm) continue
+      const match = clusters.find(
+        (cluster) =>
+          cluster.norm === norm ||
+          weaknessSimilarity(cluster.norm, norm) >= WEAKNESS_SIMILARITY_THRESHOLD,
+      )
+      if (match) {
+        match.count += 1
       } else {
-        groups.set(key, { label: raw.trim(), count: 1 })
+        clusters.push({ label: raw.trim(), norm, count: 1 })
       }
     }
   }
 
-  return Array.from(groups.values())
+  const result = clusters
+    .map((cluster) => ({ label: cluster.label, count: cluster.count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
     .slice(0, limit)
+
+  if (weaknessClusterCache.size >= WEAKNESS_CACHE_MAX) {
+    weaknessClusterCache.clear()
+  }
+  weaknessClusterCache.set(cacheKey, result)
+  return result.map((entry) => ({ ...entry }))
 }
 
 function average(values: number[]): number | null {
