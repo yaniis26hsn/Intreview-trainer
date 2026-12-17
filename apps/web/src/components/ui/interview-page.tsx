@@ -19,6 +19,9 @@ export function InterviewPage({
   onRetryEvaluation,
   isSubmitting,
   isEvaluating,
+  statusMessage,
+  needsRetry,
+  canRetry,
 }: {
   interview: {
     id: string
@@ -65,6 +68,9 @@ export function InterviewPage({
   onRetryEvaluation: () => void
   isSubmitting: boolean
   isEvaluating: boolean
+  statusMessage?: string | null
+  needsRetry?: boolean
+  canRetry?: boolean
 }) {
   const isComplete = interviewStatus === "COMPLETED"
 
@@ -108,6 +114,31 @@ export function InterviewPage({
                 answer={answer}
                 isSubmitting={isSubmitting}
               />
+
+              {statusMessage && (
+                <div
+                  role={needsRetry ? "alert" : "status"}
+                  className={`rounded-lg border p-3 text-sm ${
+                    needsRetry
+                      ? "border-destructive/40 bg-destructive/5 text-destructive"
+                      : "border-input bg-white text-slate-600"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <p>{statusMessage}</p>
+                    {needsRetry && canRetry && !evaluation && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onRetryEvaluation}
+                        disabled={isEvaluating}
+                      >
+                        {isEvaluating ? "Re-evaluating…" : "Retry evaluation"}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {evaluation && (
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
