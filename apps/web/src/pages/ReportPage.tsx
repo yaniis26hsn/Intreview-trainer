@@ -24,6 +24,7 @@ interface ReportQuestion {
     weaknesses: string[]
     suggestions: string[]
     improvedAnswer: string
+    justifications?: Partial<Record<string, string>> | null
   } | null
 }
 
@@ -205,6 +206,42 @@ export function ReportPage() {
                   <details className="border border-input rounded-lg p-3 mt-2">
                     <summary className="cursor-pointer font-medium text-sm">View feedback</summary>
                     <div className="mt-2 space-y-2">
+                      {q.evaluation.justifications && (
+                        <div>
+                          <p className="text-xs font-semibold text-slate-500 uppercase">Why this score?</p>
+                          <ul className="mt-1 space-y-1">
+                            {(
+                              [
+                                ["relevance", "Relevance", q.evaluation.relevance],
+                                ["clarity", "Clarity", q.evaluation.clarity],
+                                ["completeness", "Completeness", q.evaluation.completeness],
+                                ["structure", "Structure", q.evaluation.structure],
+                                ["communication", "Communication", q.evaluation.communication],
+                                ...(q.evaluation.technicalAccuracy !== null
+                                  ? ([
+                                      [
+                                        "technicalAccuracy",
+                                        "Technical accuracy",
+                                        q.evaluation.technicalAccuracy,
+                                      ],
+                                    ] as const)
+                                  : []),
+                              ] as ReadonlyArray<readonly [string, string, number]>
+                            ).map(([key, label, score]) => {
+                              const justification = q.evaluation?.justifications?.[key]
+                              if (!justification) return null
+                              return (
+                                <li key={key} className="text-xs text-slate-700">
+                                  <span className="font-medium">
+                                    {label} ({score.toFixed(1)}):
+                                  </span>{" "}
+                                  {justification}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                      )}
                       {q.evaluation.strengths.length > 0 && (
                         <>
                           <p className="text-xs font-semibold text-success uppercase">Strengths</p>

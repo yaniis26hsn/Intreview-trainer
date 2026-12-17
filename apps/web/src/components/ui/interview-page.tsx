@@ -47,6 +47,7 @@ export function InterviewPage({
     weaknesses: string[]
     suggestions: string[]
     improvedAnswer: string
+    justifications?: Partial<Record<string, string>> | null
   } | null
   nextQuestion: {
     id: string

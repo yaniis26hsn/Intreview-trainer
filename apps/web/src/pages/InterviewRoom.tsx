@@ -26,6 +26,7 @@ export function InterviewRoom() {
     weaknesses: string[]
     suggestions: string[]
     improvedAnswer: string
+    justifications?: Partial<Record<string, string>> | null
   } | null>(null)
   const [nextQuestion, setNextQuestion] = useState<{
     id: string

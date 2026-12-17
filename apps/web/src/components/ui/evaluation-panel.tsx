@@ -18,6 +18,7 @@ export function EvaluationPanel({
     weaknesses: string[]
     suggestions: string[]
     improvedAnswer: string
+    justifications?: Partial<Record<string, string>> | null
   }
   onRetryEvaluation: () => void
   isEvaluating: boolean
@@ -40,14 +41,38 @@ export function EvaluationPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <ScoreRow label="Relevance" score={evaluation.relevance} />
-        <ScoreRow label="Clarity" score={evaluation.clarity} />
-        <ScoreRow label="Completeness" score={evaluation.completeness} />
-        <ScoreRow label="Structure" score={evaluation.structure} />
-        <ScoreRow label="Communication" score={evaluation.communication} />
+      <div className="grid grid-cols-2 gap-4" aria-label="Why this score?">
+        <ScoreRow
+          label="Relevance"
+          score={evaluation.relevance}
+          justification={evaluation.justifications?.relevance}
+        />
+        <ScoreRow
+          label="Clarity"
+          score={evaluation.clarity}
+          justification={evaluation.justifications?.clarity}
+        />
+        <ScoreRow
+          label="Completeness"
+          score={evaluation.completeness}
+          justification={evaluation.justifications?.completeness}
+        />
+        <ScoreRow
+          label="Structure"
+          score={evaluation.structure}
+          justification={evaluation.justifications?.structure}
+        />
+        <ScoreRow
+          label="Communication"
+          score={evaluation.communication}
+          justification={evaluation.justifications?.communication}
+        />
         {evaluation.technicalAccuracy !== null && evaluation.technicalAccuracy !== undefined && (
-          <ScoreRow label="Technical accuracy" score={evaluation.technicalAccuracy} />
+          <ScoreRow
+            label="Technical accuracy"
+            score={evaluation.technicalAccuracy}
+            justification={evaluation.justifications?.technicalAccuracy}
+          />
         )}
       </div>
 
@@ -108,9 +133,11 @@ export function EvaluationPanel({
 function ScoreRow({
   label,
   score,
+  justification,
 }: {
   label: string
   score: number
+  justification?: string
 }) {
   const color = (s: number) => {
     if (s < 5) return "text-destructive"
@@ -118,9 +145,14 @@ function ScoreRow({
     return "text-success"
   }
   return (
-    <div className="flex items-center justify-between py-1">
-      <span className="text-sm text-slate-600">{label}</span>
-      <span className={`font-medium ${color(score)}`}>{score.toFixed(1)}</span>
+    <div className="py-1">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-slate-600">{label}</span>
+        <span className={`font-medium ${color(score)}`}>{score.toFixed(1)}</span>
+      </div>
+      {justification && (
+        <p className="mt-0.5 text-xs text-muted-foreground">{justification}</p>
+      )}
     </div>
   )
 }
