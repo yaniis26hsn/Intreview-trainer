@@ -15,7 +15,8 @@ import { retryRoutes } from "./routes/complete.routes.ts"
 import { reportRoutes } from "./routes/report.routes.ts"
 import { authRoutes } from "./routes/auth.routes.ts"
 import { providerRoutes } from "./routes/provider.routes.ts"
-import { authMiddleware } from "./middleware/auth.middleware.ts"
+import { statsRoutes } from "./routes/stats.routes.ts"
+import { authMiddleware, requireAuth } from "./middleware/auth.middleware.ts"
 import { authRateLimit, apiRateLimit } from "./middleware/rateLimit.middleware.ts"
 import { csrfMiddleware } from "./middleware/csrf.middleware.ts"
 
@@ -40,6 +41,7 @@ export function createApp() {
   app.use("/api/v1/interviews", authMiddleware, apiRateLimit, csrfMiddleware, reportRoutes)
   app.use("/api/v1/auth", authRateLimit, csrfMiddleware, authRoutes)
   app.use("/api/v1/providers", authMiddleware, apiRateLimit, csrfMiddleware, providerRoutes)
+  app.use("/api/v1/stats", authMiddleware, requireAuth, apiRateLimit, statsRoutes)
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found", requestId: res.get("X-Request-Id") } })
