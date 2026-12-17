@@ -365,7 +365,7 @@ Resolution ladder (`05-ai-service.md` §3). If no usable provider:
 ## 7. Health & meta
 
 - `GET /health` → `{ status: "ok", db: "ok", version: "0.1.0", uptime: 123 }`. No auth. Used by the host healthcheck.
-- `GET /meta/config` → `{ questionCountRange: [1,20], interviewTypes: [...], difficulties: [...], experienceLevels: [...] }`. Lets the frontend render options from the server without duplicating constants. Cached 1h.
+- `GET /meta/config` → `{ questionCountRange: [1,20], interviewTypes: [...], difficulties: [...], experienceLevels: [...], followUp: { enabled, types, difficulty, maxPerInterview } }`. Each interview type carries `value`, `label`, `description`, `exampleQuestion`, `categories`; each difficulty carries `value`, `label`, `description`; each experience level carries `value`, `label`. Lets the frontend render options and microcopy from the server without duplicating constants. Cached 1h (delivered in M4).
 
 ## 8. Versioning policy
 
@@ -382,7 +382,7 @@ Resolution ladder (`05-ai-service.md` §3). If no usable provider:
 | evaluation fields in `.../answers`, `/complete`, `/report` | M2 |
 | `/auth/*`, guest claim, `GET /interviews` | M3 |
 | `/providers/*` (BYOK: CRUD, test, models), `/demo/status`, `PROVIDER_REQUIRED` gate | M3 |
-| full `interviewType`/`difficulty` validation + calibrated prompts | M4 |
+| full `interviewType`/`difficulty` validation + calibrated prompts + config-driven `/meta/config` (labels, descriptions, example questions, categories) | M4 |
 | `/stats` | M5 |
 | `/cv` | M6 |
 | retry-evaluation, `?stream=1` | M7 |

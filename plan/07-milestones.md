@@ -30,7 +30,12 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M3-P7 | Frontend: settings (name, password, delete account) | — | — | M3-P6 | ✅ Complete |
 |   M3-P8 | Backend: rate limiting + CSRF + abandon + sweep | — | — | M3-P7 | ✅ Complete |
 |   M3-P9 | Demo mode + UsageEvent | — | — | M3-P8 | ✅ Complete |
-| M4 | Interview Types & Difficulty | V0.4 | 0.5–1 wk | M3 |
+| M4 | Interview Types & Difficulty | V0.4 | 0.5–1 wk | M3 | ✅ Complete |
+|   M4-P1 | Shared: controlled category vocabulary + calibration config + rubric weights | — | — | M3 | ✅ Complete |
+|   M4-P2 | Backend: calibrated prompt builders + type/difficulty-aware provider | — | — | M4-P1 | ✅ Complete |
+|   M4-P3 | Backend: weighted rubric scoring per type/difficulty | — | — | M4-P2 | ✅ Complete |
+|   M4-P4 | Backend + Web: `GET /meta/config` endpoint + config-driven wizard | — | — | M4-P3 | ✅ Complete |
+|   M4-P5 | Backend: calibrated question flow (create/get/answers, follow-ups), golden review doc | — | — | M4-P4 | ✅ Complete |
 | M5 | Progress Dashboard | V0.5 | 1 wk | M4 |
 | M6 | CV-Based Interviews | V0.6 | 1–1.5 wk | M5 |
 | M7 | Advanced Evaluation (quality track) | V0.7 | 1–1.5 wk | M6 |
@@ -209,7 +214,7 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 
 ---
 
-### M4 — V0.4 Interview Types & Difficulty ⬜
+### M4 — V0.4 Interview Types & Difficulty ✅
 
 **Goal:** the 5 interview types and 3 difficulty levels genuinely change the questions **and** the evaluation criteria — not just the label. *(The fields exist since M1; M4 is the calibration milestone — `D-03`.)*
 
@@ -243,6 +248,8 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 6. Wizard renders all options from `/meta/config`; changing the enum server-side changes the UI without a frontend deploy.
 
 **Demo:** run the same job title across 3 types and show visibly different questions and different scoring emphasis; run the same type at EASY vs HARD and show the depth jump.
+
+**Status (2026-12-17):** all 6 acceptance criteria implemented and covered by tests; golden review recorded in `apps/api/evals/type-calibration.md` (45 samples = 5 types × 3 difficulties × 3 questions, superset of the 27 named above; deterministic fake-provider baseline, real-provider re-run pending adapters — see `E-13`–`E-16` in `10-decisions-and-risks.md`).
 
 ---
 

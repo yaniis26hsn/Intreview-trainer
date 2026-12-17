@@ -234,3 +234,7 @@ L/I = likelihood / impact.
 | E-10 | No microservices, no queue in v1 | Two-person team; add when measured |
 | E-11 | `promptVersion` stored per evaluation | Explainable score drift |
 | E-12 | 404 instead of 403 for non-owners | No existence leak |
+| E-13 | `POST /interviews` generates question #1; `GET /interviews/:id` returns top-level `question`/`progress`/`interviewStatus`; answers count all questions | Closes an M1/M2 flow gap that made M4 calibration undemonstrable (in-memory mock tests hid it) |
+| E-14 | A HARD TECHNICAL follow-up occupies a normal question slot (order) and counts toward `questionCount`; `FOLLOW_UP_POLICY` controls it | Keeps the `(interviewId, order)` timeline simple without a second counter; no schema change |
+| E-15 | Providers are resolved before creating the interview; model-emitted categories are sanitized through `sanitizeCategory` | Avoids orphan interviews on `PROVIDER_REQUIRED`; guarantees the controlled vocabulary even if a model drifts |
+| E-16 | Golden calibration review samples **45** questions (5 types × 3 difficulties × 3), not 27; baseline is the deterministic fake provider | 27 is arithmetic from an earlier 3-type catalogue; 45 is a strict superset. Real-provider re-run is blocked until provider adapters exist |
