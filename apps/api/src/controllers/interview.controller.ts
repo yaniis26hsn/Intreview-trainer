@@ -7,6 +7,8 @@ import { interviewListSchema } from "../schemas/interview.schema.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 import { env } from "../config/env.ts"
 import { usageService } from "../services/usage.service.ts"
+import { resolveProvider } from "../ai/resolve.ts"
+import { sanitizeCategory, toInterviewType } from "../ai/calibration.ts"
 
 export const interviewController = {
   async create(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
@@ -56,6 +58,34 @@ export const interviewController = {
       }
     }
 
+    // Resolve the AI provider before persisting anything so a missing provider
+    // leaves no orphan interview behind.
+    const resolution = resolveProvider(undefined, undefined)
+    if ("error" in resolution) {
+      throw new AppError(resolution.error.code, resolution.error.message, 400, resolution.error.details)
+    }
+    const { provider } = resolution
+
+    // Generate question #1 up front so the interview always starts with a
+    // calibrated question for the chosen type/difficulty/experience level.
+    const firstDraft = await provider.generateQuestion({
+      jobTitle,
+      experienceLevel,
+      interviewType,
+      difficulty,
+      order: 1,
+      total: effectiveQuestionCount,
+      askedCategories: [],
+      previousQuestions: [],
+      allowFollowUp: false,
+      followUpsUsed: 0,
+    })
+    const firstCategory = sanitizeCategory(
+      toInterviewType(interviewType),
+      firstDraft.category,
+      1,
+    )
+
     res.cookie("guest", guestToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -79,7 +109,40 @@ export const interviewController = {
       },
     })
 
-    res.status(201).json({ interview, guestToken })
+    const question = await prisma.question.create({
+      data: {
+        interviewId: interview.id,
+        order: 1,
+        content: firstDraft.content,
+        category: firstCategory,
+        difficulty: firstDraft.difficulty,
+        isFollowUp: false,
+      },
+    })
+
+    await usageService.record({
+      userId,
+      interviewId: interview.id,
+      task: "generateQuestion",
+      model: provider.constructor.name,
+      tokensIn: Math.ceil(jobTitle.length / 4),
+      tokensOut: Math.ceil(firstDraft.content.length / 4),
+      latencyMs: 0,
+      ok: true,
+    })
+
+    res.status(201).json({
+      interview,
+      question: {
+        id: question.id,
+        order: question.order,
+        content: question.content,
+        category: question.category,
+        difficulty: question.difficulty,
+        isFollowUp: question.isFollowUp,
+      },
+      guestToken,
+    })
   },
 
   async list(req: AuthenticatedRequest, res: Response, _next: NextFunction) {
@@ -161,7 +224,25 @@ export const interviewController = {
       throw new AppError("NOT_FOUND", "Interview not found", 404)
     }
 
-    res.json({ interview })
+    const answered = interview.questions.filter((q) => q.answer).length
+    const current = interview.questions.find((q) => !q.answer) ?? interview.questions.at(-1) ?? null
+    const question = current
+      ? {
+          id: current.id,
+          order: current.order,
+          content: current.content,
+          category: current.category,
+          difficulty: current.difficulty,
+          isFollowUp: current.isFollowUp,
+        }
+      : null
+
+    res.json({
+      interview,
+      question,
+      progress: { answered, total: interview.questionCount },
+      interviewStatus: interview.status,
+    })
   },
 
   async abandon(req: AuthenticatedRequest, res: Response, _next: NextFunction) {

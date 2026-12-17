@@ -11,6 +11,9 @@ vi.mock("../src/lib/prisma.ts", () => ({
       findMany: vi.fn(),
       deleteMany: vi.fn(),
     },
+    question: {
+      create: vi.fn(),
+    },
     usageEvent: {
       findMany: vi.fn().mockResolvedValue([]),
       create: vi.fn(),
@@ -35,6 +38,16 @@ describe("POST /api/v1/interviews", () => {
       guestToken: "guest-123",
     }
     vi.mocked(prisma.interview.create).mockResolvedValue(created)
+    vi.mocked(prisma.question.create).mockResolvedValue({
+      id: "question-1",
+      interviewId: "interview-1",
+      order: 1,
+      content: "Design a multi-region rate limiter.",
+      category: "Technical / System Design",
+      difficulty: "HARD",
+      isFollowUp: false,
+      createdAt: new Date(),
+    })
 
     const app = createApp()
     const res = await request(app)
@@ -45,6 +58,8 @@ describe("POST /api/v1/interviews", () => {
 
     expect(res.body.interview.id).toBe("interview-1")
     expect(res.body.interview.status).toBe("IN_PROGRESS")
+    expect(res.body.question.order).toBe(1)
+    expect(res.body.question.category).toBe("Technical / System Design")
     expect(vi.mocked(prisma.interview.create)).toHaveBeenCalledWith({
       data: {
         jobTitle: "Backend Engineer",

@@ -30,7 +30,6 @@ export class FakeProvider implements InterviewAi {
     const useStudentBank =
       input.interviewType === "GENERAL" && input.experienceLevel === "STUDENT"
     const bank = useStudentBank ? FAKE_STUDENT_GENERAL_BANK : FAKE_QUESTION_BANK
-    const content = bank[category]?.[input.difficulty] ?? FALLBACK_QUESTION
 
     const isFollowUp =
       input.allowFollowUp === true &&
@@ -38,6 +37,10 @@ export class FakeProvider implements InterviewAi {
       input.interviewType === "TECHNICAL" &&
       input.difficulty === "HARD" &&
       (input.followUpsUsed ?? 0) === 0
+
+    const content = isFollowUp
+      ? "Follow-up: you mentioned your approach — what breaks first under load, and how would you detect and mitigate it?"
+      : (bank[category]?.[input.difficulty] ?? FALLBACK_QUESTION)
 
     return {
       content,

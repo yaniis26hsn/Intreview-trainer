@@ -3,7 +3,14 @@ import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { submitAnswerSchema } from "../schemas/answer.schema.ts"
 import { resolveProvider } from "../ai/resolve.ts"
-import { toDifficulty, toInterviewType, weightsFor } from "../ai/calibration.ts"
+import {
+  isFollowUpAllowed,
+  sanitizeCategory,
+  toDifficulty,
+  toExperienceLevel,
+  toInterviewType,
+  weightsFor,
+} from "../ai/calibration.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
 import { usageService } from "../services/usage.service.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
@@ -26,6 +33,7 @@ type InterviewWithQuestions = {
     content: string
     category: string
     difficulty: string
+    isFollowUp?: boolean
     answer: { id: string } | null
   }>
 }
@@ -52,7 +60,12 @@ export const answerController = {
         id: interviewIdStr,
         ...(userId ? { userId } : { guestToken }),
       },
-      include: { questions: { where: { id: questionId }, include: { answer: true } } },
+      include: {
+        questions: {
+          orderBy: { order: "asc" },
+          include: { answer: true },
+        },
+      },
     })) as InterviewWithQuestions | null
 
     if (!interview) {
@@ -63,7 +76,7 @@ export const answerController = {
       throw new AppError("CONFLICT", "Interview is not in progress", 409)
     }
 
-    const question = interview.questions[0]
+    const question = interview.questions.find((q) => q.id === questionId)
     if (!question) {
       throw new AppError("NOT_FOUND", "Question not found", 404)
     }
@@ -149,15 +162,24 @@ export const answerController = {
 
     if (!isComplete) {
       const nextOrder = answeredCount + 1
+      const followUpsUsed = interview.questions.filter((q) => q.isFollowUp).length
+      const allowFollowUp = isFollowUpAllowed({
+        type: interviewType,
+        difficulty,
+        order: nextOrder,
+        followUpsUsed,
+      })
       const nextQ = await provider.generateQuestion({
         jobTitle: interview.jobTitle,
-        experienceLevel: interview.experienceLevel as "STUDENT" | "JUNIOR" | "MID" | "SENIOR" | "LEAD",
+        experienceLevel: toExperienceLevel(interview.experienceLevel),
         interviewType,
         difficulty,
         order: nextOrder,
         total: interview.questionCount,
         askedCategories: interview.questions.map(q => q.category),
         previousQuestions: interview.questions.map(q => q.content),
+        allowFollowUp,
+        followUpsUsed,
       })
 
       // Record usage event for question generation
@@ -177,9 +199,9 @@ export const answerController = {
           interviewId: interviewIdStr,
           order: nextOrder,
           content: nextQ.content,
-          category: nextQ.category,
+          category: sanitizeCategory(interviewType, nextQ.category, nextOrder),
           difficulty: nextQ.difficulty,
-          isFollowUp: false,
+          isFollowUp: allowFollowUp && nextQ.isFollowUp === true,
         },
       })
 

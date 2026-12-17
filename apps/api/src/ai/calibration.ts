@@ -1,10 +1,14 @@
-import { FOLLOW_UP_POLICY } from "../../../../packages/shared/src/categories.ts"
+import { FOLLOW_UP_POLICY, categoriesFor } from "../../../../packages/shared/src/categories.ts"
 import type {
   DifficultyValue,
   ExperienceLevelValue,
   InterviewTypeValue,
 } from "../../../../packages/shared/src/categories.ts"
-import { Difficulty, InterviewType } from "../../../../packages/shared/src/enums.ts"
+import {
+  Difficulty,
+  ExperienceLevel,
+  InterviewType,
+} from "../../../../packages/shared/src/enums.ts"
 
 export function toInterviewType(value: string): InterviewTypeValue {
   return value in InterviewType ? (value as InterviewTypeValue) : "GENERAL"
@@ -12,6 +16,25 @@ export function toInterviewType(value: string): InterviewTypeValue {
 
 export function toDifficulty(value: string): DifficultyValue {
   return value in Difficulty ? (value as DifficultyValue) : "MEDIUM"
+}
+
+export function toExperienceLevel(value: string): ExperienceLevelValue {
+  return value in ExperienceLevel ? (value as ExperienceLevelValue) : "MID"
+}
+
+/**
+ * Guarantees the persisted category is always in the controlled vocabulary for
+ * the interview type, even if a model ignores the prompt.
+ */
+export function sanitizeCategory(
+  type: InterviewTypeValue,
+  candidate: string,
+  order: number,
+): string {
+  const allowed = categoriesFor(type)
+  if ((allowed as readonly string[]).includes(candidate)) return candidate
+  const index = Math.max(0, order - 1) % allowed.length
+  return allowed[index] ?? allowed[0] ?? "General / Introduction"
 }
 
 export type CriterionKey =
