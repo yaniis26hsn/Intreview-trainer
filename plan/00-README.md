@@ -61,7 +61,7 @@
 | M3 — V0.3 Accounts & Persistence | ✅ | auth, BYOK providers & demo gate (D-13/D-14), history/settings |
 | M4 — V0.4 Types & Difficulty | ✅ | enum exists from M1; M4 = full catalog + calibration (D-03) |
 | M5 — V0.5 Progress Dashboard | ✅ | computed stats, no `Progress` table (D-05) |
-| M6 — V0.6 CV-Based Interviews | ⬜ | |
+| M6 – V0.6 CV-Based Interviews | ✅ | PDF upload/profile/delete, CV-grounded questions & evaluation, CV page + wizard selector (E-19..E-21) |
 | M7 — V0.7 Advanced Evaluation | ⬜ | reframed as a quality track (D-08) |
 | M8 — V0.8 Voice Interviews | ⬜ | provider decision pending (Q-03) |
 | M9 — V0.9 Personalized Training | ⬜ | |

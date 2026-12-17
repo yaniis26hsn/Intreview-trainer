@@ -283,6 +283,13 @@ Accept `application/pdf` only for v1 (DOCX in backlog). Max 5 MB. Magic-byte che
 
 ### `GET /cv` → list · `DELETE /cv/:id` → `204` (deletes storage object + row).
 
+Implemented M6 details:
+- Auth-only (`401` for guests); all queries scoped to `userId`; another user's CV → `404`.
+- `POST /cv`: `413 FILE_TOO_LARGE` >5 MB, `400 INVALID_FILE_TYPE` for non-PDF/missing `%PDF-` magic bytes, `429 RATE_LIMITED` after 5 uploads/user/day. Response `201 { cv: { id, fileName, sizeBytes, status, extracted, error?, createdAt } }`. Unreadable/encrypted/image-only PDFs still create a row with `status: "FAILED"`, `extracted: null`, `error` containing "We couldn't read this PDF".
+- `GET /cv`: `200 { items: [cv...] }` newest first. `GET /cv/:id`: `200 { cv }`.
+- `PATCH /cv/:id`: `{ profile: CvProfile }` → `200 { cv }` (validates with shared Zod schema; invalid → `400`, non-owner → `404`). Used by the CV page chip editor.
+- `POST /interviews` accepts optional `cvId` (owned PARSED CV only; `404` if not owned, `400 CV_NOT_READY` if FAILED, `401` for guests). The profile is snapshotted onto the interview and passed to question generation/evaluation; Q1 references a CV item.
+
 ## 6. AI providers (BYOK) — ships in M3
 
 A user can register multiple provider configs and mark one default. The key itself is **never** in any response — only `keyLast4`.

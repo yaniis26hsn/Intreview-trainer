@@ -7,6 +7,7 @@ import { prisma } from "../src/lib/prisma.ts"
 import { FakeProvider } from "../src/ai/protocols/fake.ts"
 import { analyseCvText } from "../src/ai/protocols/fake-cv.ts"
 import { extractPdfText } from "../src/services/pdf.service.ts"
+import { resetRateLimits } from "../src/middleware/rateLimit.middleware.ts"
 import {
   buildFixturePdf,
   buildPdf,
@@ -91,6 +92,9 @@ vi.mock("jose", () => ({
     if (token === "token-b") {
       return { payload: { sub: "user-b", email: "b@example.com", jti: "jti-b" } }
     }
+    if (token === "token-c") {
+      return { payload: { sub: "user-c", email: "c@example.com", jti: "jti-c" } }
+    }
     throw new Error("invalid token")
   }),
 }))
@@ -141,6 +145,7 @@ describe("M6-P1 CV upload API", () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    resetRateLimits()
     cvStore.clear()
     idState.seq = 0
     stdoutWrites.length = 0
@@ -322,6 +327,24 @@ describe("M6-P1 CV upload API", () => {
       .set("Cookie", TOKEN_B)
       .send({ profile })
       .expect(404)
+  })
+
+  it("rate-limits CV uploads to 5 per user per day", async () => {
+    const app = createApp()
+    const pdf = buildFixturePdf([...CV_FIXTURE_TEXTS.alex])
+    for (let i = 0; i < 5; i++) {
+      await request(app)
+        .post("/api/v1/cv")
+        .set("Cookie", "at=token-c")
+        .attach("file", pdf, { filename: `cv-${i}.pdf`, contentType: "application/pdf" })
+        .expect(201)
+    }
+    const blocked = await request(app)
+      .post("/api/v1/cv")
+      .set("Cookie", "at=token-c")
+      .attach("file", pdf, { filename: "cv-6.pdf", contentType: "application/pdf" })
+      .expect(429)
+    expect(blocked.body.error.code).toBe("RATE_LIMITED")
   })
 
   it("requires an account (guests get 401)", async () => {

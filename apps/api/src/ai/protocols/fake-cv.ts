@@ -44,7 +44,7 @@ const ROLE_KEYWORDS =
 const INSTITUTION_KEYWORDS = /\b(university|college|institute|school|academy|polytechnic)\b/i
 const DEGREE_KEYWORDS =
   /\b(b\.?sc|m\.?sc|b\.?a|m\.?a|bachelor|master|ph\.?d|doctorate|diploma|degree|engineering)\b/i
-const YEAR_RANGE = /\b(19|20)\d{2}\s*(?:[-–—]|to)\s*(?:(?:19|20)\d{2}|present|now)\b/i
+const YEAR_RANGE = /\b(19|20)\d{2}\s*(?:[-\u2013\u2014]|to)\s*(?:(?:19|20)\d{2}|present|now)\b/i
 const SINGLE_YEAR = /\b(19|20)\d{2}\b/
 
 type Section = "summary" | "education" | "experience" | "projects" | "skills" | "other"
@@ -66,11 +66,11 @@ function detectSection(line: string): Section | null {
 }
 
 function isBullet(line: string): boolean {
-  return /^[-•*▪◦]\s*/.test(line)
+  return /^[-\u2022*\u25aa\u25e6]\s*/.test(line)
 }
 
 function stripBullet(line: string): string {
-  return line.replace(/^[-•*▪◦]\s*/, "").trim()
+  return line.replace(/^[-\u2022*\u25aa\u25e6]\s*/, "").trim()
 }
 
 function unique(values: string[]): string[] {
@@ -96,14 +96,14 @@ function stripYears(text: string): string {
     .replace(YEAR_RANGE, "")
     .replace(SINGLE_YEAR, "")
     .replace(/\(\s*\)/g, "")
-    .replace(/[|,–—-]\s*$/g, "")
-    .replace(/^\s*[|,–—-]/, "")
+    .replace(/[|,\u2013\u2014-]\s*$/g, "")
+    .replace(/^\s*[|,\u2013\u2014-]/, "")
     .trim()
 }
 
 function splitSegments(line: string): string[] {
   return line
-    .split(/\s+[|—–]\s+|\s+-\s+|\s*[|;]\s*/)
+    .split(/\s+[|\u2014\u2013]\s+|\s+-\s+|\s*[|;]\s*/)
     .map((part) => part.trim())
     .filter(Boolean)
 }
@@ -218,7 +218,7 @@ function parseProjects(lines: string[]): CvProfile["projects"] {
       current.technologies = unique([...current.technologies, ...detectTechnologies(bullet)])
       continue
     }
-    const split = trimmed.match(/^(.{2,80}?)\s*(?::|—|–|\s-\s)\s*(.+)$/)
+    const split = trimmed.match(/^(.{2,80}?)\s*(?::|\u2014|\u2013|\s-\s)\s*(.+)$/)
     const name = (split?.[1] ?? trimmed).trim().replace(/\s+/g, " ")
     const description = (split?.[2] ?? "").trim()
     entries.push({
@@ -238,7 +238,7 @@ function parseSkills(lines: string[]): string[] {
   for (const line of lines) {
     const clean = stripBullet(line.trim())
     if (!clean) continue
-    const parts = clean.split(/\s*[,;|•·]\s*|\s{2,}/).map((p) => p.trim()).filter(Boolean)
+    const parts = clean.split(/\s*[,;|\u2022\u00b7]\s*|\s{2,}/).map((p) => p.trim()).filter(Boolean)
     for (const part of parts) {
       const normalized = part.replace(/^[A-Za-z ]+:\s*/, "").trim()
       if (normalized.length >= 2 && normalized.length <= 60) skills.push(normalized)

@@ -143,6 +143,7 @@ model CvFile {
   storageKey String            // s3/local key, never a public URL
   status    CvStatus @default(UPLOADED)
   extracted Json?              // CvProfile: education[], experience[], skills[], projects[]
+  // M6: Interview also stores cvFileId (relation, onDelete SetNull) and a cvProfile Json snapshot
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

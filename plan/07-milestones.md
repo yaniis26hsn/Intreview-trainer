@@ -41,7 +41,11 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 |   M5-P2 | Frontend: dashboard KPI cards, progression chart, category radar, weakness list, empty states | — | — | M5-P1 | ✅ Complete |
 |   M5-P3 | Frontend: practise pre-fill + wizard query params, report links on history rows | — | — | M5-P2 | ✅ Complete |
 |   M5-P4 | Accessibility review + docs/decision log | — | — | M5-P3 | ✅ Complete |
-| M6 | CV-Based Interviews | V0.6 | 1–1.5 wk | M5 |
+| M6 | CV-Based Interviews | V0.6 | 1-1.5 wk | M5 | Complete |
+|   M6-P1 | Backend: shared CvProfile schema, storage abstraction (local/S3), PDF extraction, upload/list/delete API | - | - | M5 | Complete |
+|   M6-P2 | Backend: cvId on interview creation, CV-grounded question and evaluation prompts | - | - | M6-P1 | Complete |
+|   M6-P3 | Frontend: CV page (dropzone, profile chips, delete) + CV selector in setup wizard | - | - | M6-P2 | Complete |
+|   M6-P4 | Fixtures + grounding review doc, upload rate limit, docs/decision log | - | - | M6-P3 | Complete |
 | M7 | Advanced Evaluation (quality track) | V0.7 | 1–1.5 wk | M6 |
 | M8 | Voice Interviews | V0.8 | 1.5–2 wk | M7 |
 | M9 | Personalised Training | V0.9 | 1 wk | M8 |
@@ -289,7 +293,7 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 
 ---
 
-### M6 — V0.6 CV-Based Interviews ⬜
+### M6 — V0.6 CV-Based Interviews ✅
 
 **Goal:** questions reference the candidate's real projects, which is what makes practice feel real.
 
@@ -318,9 +322,11 @@ Effort is in focused weeks for one senior dev. Part-time: multiply by `1 / fract
 
 **Demo:** upload a real CV → show the extracted profile → start an interview → point at the question that references a project → show the evaluation calling out whether the answer used a concrete example.
 
+**Status (2026-12-17):** complete. AC1/AC2/AC4/AC5/AC6/AC7 are covered by `tests/m6-p1.test.ts` (3 generated 2-page fixture PDFs, 413/400/FAILED, local object delete, user isolation, log-grep) and `tests/m6-p2.test.ts` (CV-linked interview creation, first-3-questions CV reference, CV-aware evaluation). AC3 (10-question grounding review, 0 hallucinated facts) is recorded in `apps/api/evals/cv-grounding.md` with reproducible script `evals/cv-grounding.ts`. Frontend CV page + wizard selector are covered by `CvPage.test.tsx` and `SetupWizard.test.tsx`. Decisions `E-19`..`E-23`.
+
 ---
 
-### M7 — V0.7 Advanced Evaluation (quality track) ⬜
+### M7 - V0.7 Advanced Evaluation (quality track) ⬜
 
 **Reframed (`D-08`).** The README lists this as a feature drop ("evaluates STAR, conciseness, repetition…"). As a senior I'll say it plainly: those are **prompt refinements plus a measurement harness**. Without the harness we can't tell whether v2 is better than v1, and we'd be shipping vibes. So M7 delivers *both* the deeper rubric **and** the ability to prove it improved.
 

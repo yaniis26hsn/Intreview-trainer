@@ -11,12 +11,20 @@ interface RateLimitOptions {
   keyGenerator?: (_req: Request) => string
 }
 
+const resetCallbacks: Array<() => void> = []
+
+/** Clears every in-memory rate-limit bucket (used between tests). */
+export function resetRateLimits(): void {
+  for (const reset of resetCallbacks) reset()
+}
+
 export function rateLimit({
   windowMs,
   max,
   keyGenerator = (_req) => _req.ip ?? "unknown",
 }: RateLimitOptions) {
   const store = new Map<string, RateLimitWindow>()
+  resetCallbacks.push(() => store.clear())
 
   return (req: Request, res: Response, next: NextFunction) => {
     const key = keyGenerator(req)
@@ -56,4 +64,12 @@ export const authRateLimit = rateLimit({
 export const apiRateLimit = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 60, // 60 requests per minute
+})
+
+/** CV uploads are capped at 5 per user per day (plan/09-security.md). */
+export const cvUploadRateLimit = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) =>
+    (req as Request & { user?: { sub?: string } }).user?.sub ?? req.ip ?? "unknown",
 })
