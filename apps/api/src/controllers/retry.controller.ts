@@ -1,9 +1,11 @@
 import { Response, NextFunction } from "express"
+import type { Prisma } from "@prisma/client"
 import { prisma } from "../lib/prisma.ts"
 import { AppError } from "../middleware/error.middleware.ts"
 import { resolveProvider } from "../ai/resolve.ts"
 import { toDifficulty, toInterviewType, weightsFor } from "../ai/calibration.ts"
 import { processEvaluation } from "../services/evaluation.service.ts"
+import { EVALUATION_PROMPT_VERSION } from "../ai/prompts/evaluate.ts"
 import { AuthenticatedRequest } from "../middleware/auth.middleware.ts"
 import { cvProfileSchema, type CvProfile } from "../../../../packages/shared/src/schemas/cv.schema.ts"
 
@@ -128,6 +130,7 @@ export const retryEvaluationController = {
     const evaluation = processEvaluation(rawEvaluation, {
       includeTechnicalAccuracy: !isHROrBehavioral,
       weights: weightsFor(interviewType, difficulty),
+      answer: answer.content,
     })
 
     // Update or create evaluation
@@ -146,7 +149,9 @@ export const retryEvaluationController = {
           weaknesses: evaluation.weaknesses,
           suggestions: evaluation.suggestions,
           improvedAnswer: evaluation.improvedAnswer,
-          promptVersion: "evaluate@2",
+          justifications: evaluation.justifications,
+          signals: evaluation.signals as unknown as Prisma.InputJsonValue,
+          promptVersion: EVALUATION_PROMPT_VERSION,
           model: provider.constructor.name,
           latencyMs,
         },
@@ -166,7 +171,9 @@ export const retryEvaluationController = {
           weaknesses: evaluation.weaknesses,
           suggestions: evaluation.suggestions,
           improvedAnswer: evaluation.improvedAnswer,
-          promptVersion: "evaluate@2",
+          justifications: evaluation.justifications,
+          signals: evaluation.signals as unknown as Prisma.InputJsonValue,
+          promptVersion: EVALUATION_PROMPT_VERSION,
           model: provider.constructor.name,
           latencyMs,
         },
@@ -186,6 +193,7 @@ export const retryEvaluationController = {
         weaknesses: evaluation.weaknesses,
         suggestions: evaluation.suggestions,
         improvedAnswer: evaluation.improvedAnswer,
+        justifications: evaluation.justifications,
       },
     })
   },

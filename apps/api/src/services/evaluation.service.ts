@@ -1,5 +1,19 @@
 import { z } from "zod"
 import type { CriterionKey, CriterionWeights } from "../ai/calibration.ts"
+import type { EvaluationJustifications } from "../ai/provider.ts"
+import { deriveSignals, type EvaluationSignals } from "../ai/signals.ts"
+
+const JustificationMapSchema = z
+  .object({
+    relevance: z.string().max(240).optional(),
+    clarity: z.string().max(240).optional(),
+    completeness: z.string().max(240).optional(),
+    structure: z.string().max(240).optional(),
+    communication: z.string().max(240).optional(),
+    technicalAccuracy: z.string().max(240).optional(),
+  })
+  .partial()
+  .optional()
 
 const EvaluationDraftSchema = z.object({
   overallScore: z.number().min(0).max(10),
@@ -13,6 +27,7 @@ const EvaluationDraftSchema = z.object({
   weaknesses: z.array(z.string()).max(3),
   suggestions: z.array(z.string()).max(3),
   improvedAnswer: z.string().max(400),
+  justifications: JustificationMapSchema,
 })
 
 export interface RawEvaluation {
@@ -27,6 +42,7 @@ export interface RawEvaluation {
   weaknesses?: string[]
   suggestions?: string[]
   improvedAnswer?: string
+  justifications?: EvaluationJustifications
 }
 
 export interface ProcessedEvaluation {
@@ -41,6 +57,86 @@ export interface ProcessedEvaluation {
   weaknesses: string[]
   suggestions: string[]
   improvedAnswer: string
+  justifications: Record<CriterionKey, string>
+  signals: EvaluationSignals
+}
+
+interface ScoreLike {
+  relevance: number
+  clarity: number
+  completeness: number
+  structure: number
+  communication: number
+  technicalAccuracy: number | null
+}
+
+function defaultJustification(criterion: CriterionKey, score: number): string {
+  const high = score >= 7.5
+  const mid = score >= 5
+  switch (criterion) {
+    case "relevance":
+      return high
+        ? "Directly addresses the question and stays on topic."
+        : mid
+          ? "Mostly relevant but drifts from parts of the question."
+          : "Does not address the question asked."
+    case "clarity":
+      return high
+        ? "Clear and easy to follow, with little filler."
+        : mid
+          ? "Understandable but wordy in places."
+          : "Hard to follow; filler or repetition obscures the point."
+    case "completeness":
+      return high
+        ? "Covers the full answer, including a concrete result."
+        : mid
+          ? "Covers the main point but leaves important gaps."
+          : "Misses key parts of a complete answer."
+    case "structure":
+      return high
+        ? "Well structured with a clear situation, action and result."
+        : mid
+          ? "Some structure, but the flow is uneven."
+          : "No clear narrative structure."
+    case "communication":
+      return high
+        ? "Confident, professional and concise."
+        : mid
+          ? "Professional but could be more concise."
+          : "Delivery gets in the way of the message."
+    case "technicalAccuracy":
+      return high
+        ? "Technically accurate with concrete specifics."
+        : mid
+          ? "Broadly accurate but lacks technical detail."
+          : "Technically vague or unsupported."
+  }
+}
+
+function buildJustifications(
+  scores: ScoreLike,
+  raw: EvaluationJustifications | undefined,
+): Record<CriterionKey, string> {
+  const criteria: CriterionKey[] = [
+    "relevance",
+    "clarity",
+    "completeness",
+    "structure",
+    "communication",
+    "technicalAccuracy",
+  ]
+  const result = {} as Record<CriterionKey, string>
+  for (const criterion of criteria) {
+    const fromModel = raw?.[criterion]?.trim()
+    const score = scores[criterion]
+    result[criterion] =
+      score === null
+        ? "Not scored for this interview type."
+        : fromModel && fromModel.length > 0
+          ? fromModel
+          : defaultJustification(criterion, score)
+  }
+  return result
 }
 
 /**
@@ -51,9 +147,11 @@ export function processEvaluation(
   {
     includeTechnicalAccuracy = true,
     weights,
+    answer = "",
   }: {
     includeTechnicalAccuracy?: boolean
     weights?: Partial<CriterionWeights>
+    answer?: string
   } = {},
 ): ProcessedEvaluation {
   const relevance = typeof raw.relevance === "number" ? raw.relevance : 5
@@ -120,6 +218,12 @@ export function processEvaluation(
     strengths.push("You provided a complete response to the question.")
   }
 
+  const justifications = buildJustifications(
+    { relevance, clarity, completeness, structure, communication, technicalAccuracy },
+    raw.justifications,
+  )
+  const signals = deriveSignals(answer)
+
   return {
     overallScore: Math.round(overallScore * 10) / 10,
     relevance,
@@ -132,6 +236,8 @@ export function processEvaluation(
     weaknesses,
     suggestions,
     improvedAnswer,
+    justifications,
+    signals,
   }
 }
 

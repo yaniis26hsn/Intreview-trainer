@@ -1,4 +1,7 @@
 import { InterviewType, Difficulty, ExperienceLevel } from "../../../../packages/shared/src/enums.ts"
+import type { CriterionKey } from "./calibration.ts"
+
+export type EvaluationJustifications = Partial<Record<CriterionKey, string>>
 
 type ExperienceLevelValue = keyof typeof ExperienceLevel
 type InterviewTypeValue = keyof typeof InterviewType
@@ -58,6 +61,8 @@ export interface EvaluationDraft {
   weaknesses: string[]
   suggestions: string[]
   improvedAnswer: string
+  /** One-line "why this score" per criterion (evaluate@3+). */
+  justifications?: EvaluationJustifications
 }
 
 export interface InterviewSummary {

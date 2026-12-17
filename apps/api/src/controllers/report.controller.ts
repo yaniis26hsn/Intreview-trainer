@@ -46,6 +46,7 @@ type InterviewReport = {
       weaknesses: string[]
       suggestions: string[]
       improvedAnswer: string
+      justifications?: Record<string, string> | null
     } | null
   }>
 }
@@ -124,6 +125,7 @@ export const reportController = {
           weaknesses: q.evaluation.weaknesses,
           suggestions: q.evaluation.suggestions,
           improvedAnswer: q.evaluation.improvedAnswer,
+          justifications: q.evaluation.justifications ?? null,
         } : null,
       })),
     })

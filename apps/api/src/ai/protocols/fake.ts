@@ -15,6 +15,7 @@ import {
 } from "../../../../../packages/shared/src/categories.ts"
 import { FAKE_QUESTION_BANK, FAKE_STUDENT_GENERAL_BANK } from "./fake-bank.ts"
 import { analyseCvText } from "./fake-cv.ts"
+import { heuristicEvaluation } from "./fake-evaluate.ts"
 import {
   answerMentionsCv,
   hasCvFacts,
@@ -108,50 +109,7 @@ export class FakeProvider implements InterviewAi {
   }
 
   async evaluateAnswer(input: EvaluateAnswerInput): Promise<EvaluationDraft> {
-    const wordCount = input.answer.trim().split(/\s+/).filter(Boolean).length
-    const shallow = wordCount < 40
-    const hardTechnical =
-      input.interviewType === "TECHNICAL" && input.difficulty === "HARD"
-
-    if (hardTechnical && shallow) {
-      const base: EvaluationDraft = {
-        overallScore: 3,
-        relevance: 4,
-        clarity: 5,
-        completeness: 2,
-        structure: 3,
-        communication: 4,
-        technicalAccuracy: 3,
-        strengths: ["You answered the question directly"],
-        weaknesses: [
-          "No trade-offs or failure modes discussed",
-          "No concrete example or measurement",
-        ],
-        suggestions: [
-          "Name a specific trade-off",
-          "Describe what fails under load and how you'd measure it",
-        ],
-        improvedAnswer:
-          "A strong answer names the options, the trade-offs, the failure modes and how you would measure the result.",
-      }
-      return applyCvFeedback(base, input)
-    }
-
-    const base: EvaluationDraft = {
-      overallScore: 7,
-      relevance: 8,
-      clarity: 7,
-      completeness: 6,
-      structure: 7,
-      communication: 7,
-      technicalAccuracy: 7,
-      strengths: ["Clear introduction", "Professional tone"],
-      weaknesses: ["Could include more specific examples"],
-      suggestions: ["Add a concrete project example"],
-      improvedAnswer:
-        "I'm a software engineer with three years of experience building web applications. For example, at my last job I built a rate-limiting middleware that reduced API errors by 30%.",
-    }
-    return applyCvFeedback(base, input)
+    return applyCvFeedback(heuristicEvaluation(input), input)
   }
 
   async generateSummary(_input: SummaryInput): Promise<InterviewSummary> {

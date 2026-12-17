@@ -198,7 +198,7 @@ describe("M6-P2 CV-aware prompts and interview creation", () => {
       answer: "I built it.",
       cvProfile: PROFILE,
     })
-    expect(e.version).toBe("evaluate@2")
+    expect(e.version).toBe("evaluate@3")
     expect(e.user).toContain("<cv>")
     expect(e.user).toMatch(/concrete, specific example/i)
   })
@@ -360,7 +360,7 @@ describe("M6-P2 CV-aware evaluation", () => {
 
     expect(res.body.evaluation.strengths.join(" ")).toMatch(/concrete example from your CV/i)
     expect(vi.mocked(prisma.evaluation.create).mock.calls[0]![0].data.promptVersion).toBe(
-      "evaluate@2",
+      "evaluate@3",
     )
   })
 

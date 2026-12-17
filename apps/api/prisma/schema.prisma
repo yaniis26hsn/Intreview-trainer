@@ -163,6 +163,8 @@ model Evaluation {
   weaknesses        String[]
   suggestions       String[]
   improvedAnswer    String   @db.Text
+  justifications    Json?
+  signals           Json?
   promptVersion     String
   model             String
   tokensIn          Int?
